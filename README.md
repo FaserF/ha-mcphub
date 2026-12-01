@@ -4,10 +4,12 @@
 
 # MCPHub Gateway & Ecosystem Integration for Home Assistant
 
-[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
+<!-- ha-marketplace:exclude-start -->
+[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
 [![CI](https://github.com/FaserF/ha-mcphub/actions/workflows/ci-orchestrator.yml/badge.svg)](https://github.com/FaserF/ha-mcphub/actions)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-mcphub)](https://github.com/FaserF/ha-mcphub/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<!-- ha-marketplace:exclude-end -->
 
 An intelligent, enterprise-grade Home Assistant custom integration for **MCPHub** — the central Model Context Protocol (MCP) gateway, router, and control plane.
 
@@ -43,11 +45,12 @@ MCPHub actively inspects your Home Assistant setup and prevents duplicate entiti
 
 ---
 
+<!-- ha-marketplace:exclude-start -->
 ## 🚀 Installation
 
-### Option 1: HACS (Recommended)
+### Option 1: Home Assistant Marketplace (fka HACS) (Recommended)
 
-1. Open **HACS** in your Home Assistant.
+1. Open **Home Assistant Marketplace (fka HACS)** in your Home Assistant.
 2. Click the three dots in the upper right corner and select **Custom repositories**.
 3. Add `https://github.com/FaserF/ha-mcphub` with category **Integration**.
 4. Search for **MCPHub Gateway** and click **Download**.
@@ -60,6 +63,7 @@ MCPHub actively inspects your Home Assistant setup and prevents duplicate entiti
 3. Restart Home Assistant.
 
 ---
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration
 

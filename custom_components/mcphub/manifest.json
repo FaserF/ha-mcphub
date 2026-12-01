@@ -1,6 +1,10 @@
 {
   "domain": "mcphub",
   "name": "MCPHub Gateway",
+  "categories": [
+    "ai_voice.ai_models",
+    "computers_network.cloud_developer_tools"
+  ],
   "codeowners": [
     "@FaserF"
   ],
@@ -9,7 +13,7 @@
   "integration_type": "hub",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/FaserF/ha-mcphub/issues",
+  "quality_scale": "platinum",
   "requirements": [],
-  "version": "1.0.1-dev0",
-  "quality_scale": "platinum"
+  "version": "1.0.1-dev0"
 }
