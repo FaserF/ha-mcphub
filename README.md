@@ -20,13 +20,16 @@ Dynamically maps all your registered MCP servers into dedicated, first-class Hom
 ## 🌟 Key Architecture & Intelligent Capabilities
 
 ### 1. 🌐 Central Gateway Hub & Telemetry
+
 - **Gateway Device**: Creates a master device representing the MCPHub control plane.
 - **Real-Time Health Monitoring**: Tracks roundtrip API response latency in milliseconds (`sensor.mcphub_gateway_latency`).
 - **Fleet Statistics**: Tracks connected servers, total registered servers, and aggregate tool catalog counts in real-time.
 - **Cache Management**: Instantly purge tool discovery and schema caches (`button.mcphub_gateway_clear_cache`).
 
 ### 2. 🧩 Intelligent First-Class Server Device Mapping
+
 Every registered MCP server selected during setup (e.g. `github`, `slack`, `rocketchat`, `postgres`, `sqlite`, `filesystem`, `brave-search`, etc.) is dynamically mapped into its own **dedicated Home Assistant Device** with:
+
 - **Software Version & Transport Mode**: Displays real firmware/software versions and protocol transport (`STDIO`, `STREAMABLE-HTTP`, `SSE`).
 - **Web UI Visit Shortcut**: Direct link to the service dashboard if available.
 - **Per-Server Online Connectivity**: Binary sensor (`binary_sensor.mcphub_<server>_online`) reflecting live MCPHub heartbeat.
@@ -34,12 +37,16 @@ Every registered MCP server selected during setup (e.g. `github`, `slack`, `rock
 - **Service Restart Button**: Action button (`button.mcphub_<server>_restart_reload`) triggering an immediate process reconnect.
 
 ### 3. ⚡ Autonomous Zero-Parameter Tool Transformation
+
 MCPHub integration scans the JSON schemas of all registered tools and **automatically synthesizes native Home Assistant entities**:
+
 - **Diagnostic & Query Sensors**: Tools like `get_status`, `get_stats`, `overview`, `health_check`, `top_stories`, or `list_tables` that take zero required parameters are automatically instantiated as live state sensors with tool schemas in their attributes.
 - **Action & Routine Buttons**: Tools like `reboot`, `restart`, `clear_cache`, `flush`, `wake_on_lan`, or `sync` that take zero required parameters are automatically synthesized as one-click action buttons.
 
 ### 4. 🛡️ Conflict & Native Integration Guardrails
+
 MCPHub actively inspects your Home Assistant setup and prevents duplicate entities:
+
 - **Smart Conflict Warning**: During the Setup Flow and Options Flow, servers already covered by native integrations (such as `ha-omniroute`, `ha-shielddns`, `ha-komodo`, `ha-openwrt`, `ha-paseo`, `ha-jules`, or `home-assistant`) are clearly flagged (`⚠️ (Native Integration)`) and unselected by default.
 - **Future-Proof Auto-Import Toggle**: Choose whether newly registered servers in MCPHub should be automatically provisioned as Home Assistant devices or require manual selection.
 
@@ -78,6 +85,7 @@ MCPHub actively inspects your Home Assistant setup and prevents duplicate entiti
 ### Options Flow Settings
 
 Click **Configure** on the MCPHub integration card to:
+
 - Adjust polling interval (seconds).
 - Switch the default smart routing group.
 - Toggle automatic import for newly discovered MCP servers.
@@ -88,6 +96,7 @@ Click **Configure** on the MCPHub integration card to:
 ## 🛠️ Service & Action Reference
 
 ### `mcphub.call_tool`
+
 Execute any tool across any registered MCP server or `$smart` routing group with full JSON response support.
 
 ```yaml
@@ -103,6 +112,7 @@ response_variable: issue_result
 ```
 
 ### `mcphub.discover_tools`
+
 Dynamically inspect and query tool catalogs and parameter definitions for a specific server or smart routing group.
 
 ```yaml
@@ -113,6 +123,7 @@ response_variable: catalog
 ```
 
 ### `mcphub.reload_server`
+
 Instruct MCPHub to restart and reconnect an MCP server connection.
 
 ```yaml
@@ -122,6 +133,7 @@ data:
 ```
 
 ### `mcphub.toggle_server`
+
 Toggle an MCP server between enabled and disabled in MCPHub.
 
 ```yaml
@@ -131,6 +143,7 @@ data:
 ```
 
 ### `mcphub.clear_cache`
+
 Flush all cached tool schemas and routing caches.
 
 ```yaml
