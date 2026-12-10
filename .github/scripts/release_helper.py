@@ -12,7 +12,7 @@ def run_cmd(cmd: list[str]) -> str:
 
 def find_manifest():
     matches = glob.glob("custom_components/*/manifest.json")
-    return matches[0] if matches else "custom_components/omniroute/manifest.json"
+    return matches[0] if matches else "custom_components/mcphub/manifest.json"
 
 
 def main():
