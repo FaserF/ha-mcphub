@@ -16,11 +16,11 @@ install:
 	pre-commit install
 
 test:
-	pytest --cov=custom_components.omniroute --cov-report=term-missing
+	pytest --cov=custom_components.mcphub --cov-report=term-missing
 
 lint:
 	ruff check .
-	mypy custom_components/omniroute
+	mypy custom_components/mcphub
 
 format:
 	ruff format .
