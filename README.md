@@ -4,10 +4,12 @@
 
 # MCPHub Gateway & Ecosystem Integration for Home Assistant
 
+<!-- ha-marketplace:exclude-start -->
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
 [![CI](https://github.com/FaserF/ha-mcphub/actions/workflows/ci-orchestrator.yml/badge.svg)](https://github.com/FaserF/ha-mcphub/actions)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-mcphub)](https://github.com/FaserF/ha-mcphub/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<!-- ha-marketplace:exclude-end -->
 
 An intelligent, enterprise-grade Home Assistant custom integration for **MCPHub** — the central Model Context Protocol (MCP) gateway, router, and control plane.
 

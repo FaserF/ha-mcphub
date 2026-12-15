@@ -2,5 +2,6 @@
   "name": "MCPHub Gateway",
   "render_readme": true,
   "zip_release": true,
-  "filename": "mcphub.zip"
+  "filename": "mcphub.zip",
+  "homeassistant": "2026.12.0"
 }

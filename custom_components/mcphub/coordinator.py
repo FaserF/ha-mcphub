@@ -8,7 +8,11 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 
 from .client import CannotConnect, InvalidAuth, MCPHubClient
 from .const import DEFAULT_POLL_INTERVAL, DOMAIN
@@ -48,7 +52,7 @@ class MCPHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except InvalidAuth as err:
             raise UpdateFailed(f"Authentication error updating MCPHub: {err}") from err
         except CannotConnect as err:
-            raise UpdateFailed(f"Connection error updating MCPHub: {err}") from err
+            raise UpdateFailedUnreachable(f"Connection error updating MCPHub: {err}") from err
         except Exception as err:
             raise UpdateFailed(
                 f"Unexpected error communicating with MCPHub: {err}"
