@@ -7,6 +7,7 @@ This guide describes how to dynamically map arbitrary Model Context Protocol (MC
 ## 1. Overview & Architecture
 
 MCPHub connects Home Assistant to over 40+ MCP servers. While standard servers expose zero-argument query tools automatically as diagnostic sensors, rich hardware devices (such as Android TV, smartphones, IPP printers, 3D printers, vacuums) require full domain entities (`media_player`, `remote`, `sensor`, `switch`, `button`) with:
+
 1. **Dynamic Device Info:** Real hardware manufacturer (e.g. `TCL`, `Google`, `HP`), real model name, software/firmware version, serial numbers, and configuration URLs.
 2. **Network & OpenWrt MAC Linking:** Automatic MAC address extraction and formatting registered into `(CONNECTION_NETWORK_MAC, mac)` so Home Assistant links the device directly to OpenWrt router tracking, DHCP leases, and network topologies.
 3. **Graceful Offline Handling:** When a device or printer is switched off, the integration handles it cleanly (showing state as `off` or `offline`) rather than crashing or spamming `UpdateFailed` tracebacks.
@@ -17,6 +18,7 @@ MCPHub connects Home Assistant to over 40+ MCP servers. While standard servers e
 ## 2. Configuration via Home Assistant OptionsFlow
 
 All custom mappings can be viewed, modified, or added directly in the Home Assistant UI:
+
 1. Navigate to **Settings** → **Devices & Services** → **MCPHub Gateway**.
 2. Click **Configure** (Options).
 3. The options form includes:
@@ -96,6 +98,7 @@ A custom mapping is defined as a list of `DeviceMapping` objects in JSON:
 ## 4. Built-in Production Examples
 
 ### Android ADB (`android_adb`)
+
 Models media players and remotes with full app lists, volume, and playback control:
 
 ```json
@@ -164,6 +167,7 @@ Models media players and remotes with full app lists, volume, and playback contr
 ```
 
 ### IPP Printer (`printer_ipp`)
+
 Provides 100% feature parity with Home Assistant IPP: printer status enum, uptime, dynamic toner/ink marker sensors with color and high/low levels, page counters, and power switch:
 
 ```json
