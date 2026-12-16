@@ -34,6 +34,9 @@
     },
     "abort": {
       "already_configured": "Dieser MCPHub-Endpunkt ist bereits eingerichtet."
+    },
+    "progress": {
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
     }
   },
   "options": {
