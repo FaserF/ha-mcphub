@@ -8,7 +8,6 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.config_entries import (
     ConfigEntry,
-    ConfigFlow,
     ConfigFlowResult,
     OptionsFlow,
 )
@@ -17,6 +16,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .client import CannotConnect, InvalidAuth, MCPHubClient
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     CONF_API_KEY,
     CONF_API_URL,
@@ -38,7 +38,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
-class MCPHubConfigFlow(ConfigFlow, domain=DOMAIN):
+class MCPHubConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle a config flow for MCPHub."""
 
     VERSION = 1
@@ -102,7 +102,7 @@ class MCPHubConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             enabled_servers = user_input.get(CONF_ENABLED_SERVERS, [])
             auto_import = user_input.get(CONF_AUTO_IMPORT_NEW, DEFAULT_AUTO_IMPORT_NEW)
-            return self.async_create_entry(
+            return await self.async_finish_with_privacy(
                 title=DEFAULT_NAME,
                 data={
                     CONF_API_URL: self._api_url,
@@ -167,7 +167,7 @@ class MCPHubConfigFlow(ConfigFlow, domain=DOMAIN):
         return MCPHubOptionsFlowHandler(config_entry)
 
 
-class MCPHubOptionsFlowHandler(OptionsFlow):
+class MCPHubOptionsFlowHandler(BaseOptionsFlow):
     """Handle options flow for MCPHub."""
 
     def __init__(self, config_entry: ConfigEntry) -> None:

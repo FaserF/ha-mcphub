@@ -17,15 +17,26 @@
           "auto_import_new": "Automatically import new servers in the future",
           "enabled_servers": "Selected MCP Servers"
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to MCPHub. Check the URL and server connectivity.",
       "invalid_auth": "Invalid Bearer API key.",
-      "unknown": "Unexpected error occurred."
+      "unknown": "Unexpected error occurred.",
+      "privacy_required": "Please confirm the data processing notice to continue."
     },
     "abort": {
       "already_configured": "This MCPHub endpoint is already configured."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {

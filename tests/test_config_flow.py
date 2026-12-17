@@ -49,6 +49,10 @@ async def test_flow_user_step_success(hass) -> None:
         }
     )
 
+    assert result2["type"] == "form"
+    assert result2["step_id"] == "privacy"
+    result2 = await flow.async_step_privacy({"privacy_accepted": True})
+
     assert result2["type"] == "create_entry"
     assert result2["title"] == "MCPHub Gateway"
     assert result2["data"][CONF_API_URL] == DEFAULT_API_URL

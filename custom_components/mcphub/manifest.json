@@ -9,6 +9,9 @@
     "@FaserF"
   ],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "documentation": "https://github.com/FaserF/ha-mcphub",
   "integration_type": "hub",
   "iot_class": "local_polling",

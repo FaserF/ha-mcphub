@@ -11,13 +11,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 <!-- ha-marketplace:exclude-end -->
 
-An intelligent, enterprise-grade Home Assistant custom integration for **MCPHub** — the central Model Context Protocol (MCP) gateway, router, and control plane.
+A Home Assistant custom integration for **MCPHub** — the central Model Context Protocol (MCP) gateway, router, and control plane.
 
 Dynamically maps all your registered MCP servers into dedicated, first-class Home Assistant devices, generates native sensors, switches, and action buttons for zero-parameter tools, and exposes the full catalog of over 750 tools to Home Assistant automations, scripts, and voice agents.
 
 ---
 
-## 🌟 Key Architecture & Intelligent Capabilities
+## 🌟 Key Architecture & Capabilities
 
 ### 1. 🌐 Central Gateway Hub & Telemetry
 
@@ -26,7 +26,7 @@ Dynamically maps all your registered MCP servers into dedicated, first-class Hom
 - **Fleet Statistics**: Tracks connected servers, total registered servers, and aggregate tool catalog counts in real-time.
 - **Cache Management**: Instantly purge tool discovery and schema caches (`button.mcphub_gateway_clear_cache`).
 
-### 2. 🧩 Intelligent First-Class Server Device Mapping
+### 2. 🧩 Server Device Mapping
 
 Every registered MCP server selected during setup (e.g. `github`, `slack`, `rocketchat`, `postgres`, `sqlite`, `filesystem`, `brave-search`, etc.) is dynamically mapped into its own **dedicated Home Assistant Device** with:
 
