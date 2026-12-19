@@ -77,10 +77,24 @@ async def async_setup_entry(
             if len(num_props) == 1 and (not req_params or req_params == num_props):
                 param_name = num_props[0]
                 param_def = props[param_name]
-                min_val = float(param_def.get("minimum", 0))
-                max_val = float(param_def.get("maximum", 1000))
+                raw_min = param_def.get("minimum")
+                raw_max = param_def.get("maximum")
+                raw_default = param_def.get("default")
+                try:
+                    min_val = float(raw_min) if raw_min is not None else 0.0
+                except (TypeError, ValueError):
+                    min_val = 0.0
+                try:
+                    max_val = float(raw_max) if raw_max is not None else max(1000.0, min_val)
+                except (TypeError, ValueError):
+                    max_val = max(1000.0, min_val)
+                if max_val < min_val:
+                    max_val = min_val
                 step = 1.0 if param_def.get("type") == "integer" else 0.1
-                default_val = float(param_def.get("default", min_val))
+                try:
+                    default_val = float(raw_default) if raw_default is not None else min_val
+                except (TypeError, ValueError):
+                    default_val = min_val
 
                 entities.append(
                     MCPHubDynamicToolNumber(
