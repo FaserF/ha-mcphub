@@ -288,14 +288,24 @@ class MCPHubServerSensor(CoordinatorEntity[MCPHubCoordinator], SensorEntity):
         data = self._get_server_data() or {}
         tools = data.get("tools", [])
         cfg = data.get("config") or {}
-        return {
+        raw = {
             "version": data.get("version"),
             "enabled": data.get("enabled", True),
             "tool_count": len(tools) if isinstance(tools, list) else 0,
-            "transport_type": cfg.get("type", "unknown"),
+            "transport_type": cfg.get("type"),
             "description": cfg.get("description"),
             "command": cfg.get("command"),
             "error": data.get("error"),
+        }
+        return {
+            k: v
+            for k, v in raw.items()
+            if v is not None
+            and not (
+                isinstance(v, str)
+                and v.strip().lower()
+                in ("unknown", "unavailable", "none", "null", "n/a")
+            )
         }
 
 
@@ -351,13 +361,14 @@ class MCPHubDynamicToolSensor(CoordinatorEntity[MCPHubCoordinator], SensorEntity
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return tool documentation and schema."""
-        return {
+        raw = {
             "tool_name": self._tool.get("name"),
             "description": self._tool.get("description"),
             "required_parameters": (self._tool.get("inputSchema") or {}).get(
                 "required", []
             ),
         }
+        return {k: v for k, v in raw.items() if v is not None}
 
 
 class MCPHubMappedSensor(CoordinatorEntity[MCPHubCoordinator], SensorEntity):
