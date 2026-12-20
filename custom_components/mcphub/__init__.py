@@ -56,6 +56,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             coordinator.async_refresh(),
             f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
         )
+
     except Exception as err:  # noqa: BLE001
         _LOGGER.info(
             "MCPHub initial refresh failed (%s); continuing startup and refreshing in background",
@@ -66,6 +67,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             coordinator.async_refresh(),
             f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
         )
+
+    if coordinator.data is None:
+        coordinator.data = {}
 
     hass.data[DOMAIN][entry.entry_id] = {
         DATA_CLIENT: client,
