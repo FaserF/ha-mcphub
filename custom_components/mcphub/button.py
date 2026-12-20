@@ -68,46 +68,64 @@ async def async_setup_entry(
         MCPHubRefreshButton(coordinator, entry),
     ]
 
-    for server in coordinator.data.get("servers", []):
-        name = server.get("name", "")
-        if not name or not _is_server_enabled(entry, name):
-            continue
+    tracked_btn_keys: set[str] = set()
 
-        entities.append(MCPHubReloadServerButton(coordinator, client, entry, name))
-
-        tools = server.get("tools", [])
-        for tool in tools:
-            if not isinstance(tool, dict):
+    def _sync_servers() -> None:
+        if not coordinator.data:
+            return
+        new_entities: list[ButtonEntity] = []
+        for server in coordinator.data.get("servers", []):
+            name = server.get("name", "")
+            if not name or not _is_server_enabled(entry, name):
                 continue
-            tool_name = tool.get("name", "")
-            req_params = (tool.get("inputSchema") or {}).get("required", [])
 
-            is_action = any(
-                act in tool_name.lower()
-                for act in (
-                    "clear",
-                    "flush",
-                    "reboot",
-                    "restart",
-                    "start",
-                    "wake",
-                    "sync",
-                    "run",
+            srv_key = f"srv:{name}"
+            if srv_key not in tracked_btn_keys:
+                tracked_btn_keys.add(srv_key)
+                new_entities.append(
+                    MCPHubReloadServerButton(coordinator, client, entry, name)
                 )
-            )
 
-            if (not req_params or len(req_params) == 0) and is_action:
-                entities.append(
-                    MCPHubDynamicToolButton(
-                        coordinator=coordinator,
-                        client=client,
-                        entry=entry,
-                        server_name=name,
-                        tool=tool,
+            tools = server.get("tools", [])
+            for tool in tools:
+                if not isinstance(tool, dict):
+                    continue
+                tool_name = tool.get("name", "")
+                req_params = (tool.get("inputSchema") or {}).get("required", [])
+
+                is_action = any(
+                    act in tool_name.lower()
+                    for act in (
+                        "clear",
+                        "flush",
+                        "reboot",
+                        "restart",
+                        "start",
+                        "wake",
+                        "sync",
+                        "run",
                     )
                 )
 
+                if (not req_params or len(req_params) == 0) and is_action:
+                    tool_key = f"tool:{name}:{tool_name}"
+                    if tool_key not in tracked_btn_keys:
+                        tracked_btn_keys.add(tool_key)
+                        new_entities.append(
+                            MCPHubDynamicToolButton(
+                                coordinator=coordinator,
+                                client=client,
+                                entry=entry,
+                                server_name=name,
+                                tool=tool,
+                            )
+                        )
+        if new_entities:
+            async_add_entities(new_entities)
+
     async_add_entities(entities)
+    _sync_servers()
+    entry.async_on_unload(coordinator.async_add_listener(_sync_servers))
 
     # Process dynamically mapped buttons (e.g. Printer power on & wait)
     tracked_buttons: set[str] = set()
@@ -124,7 +142,7 @@ async def async_setup_entry(
         if not btn_mappings:
             return
 
-        mapped_data = coordinator.data.get("mapped_data", {})
+        mapped_data = (coordinator.data or {}).get("mapped_data", {})
         new_buttons: list[ButtonEntity] = []
 
         for mapping, entity_cfg in btn_mappings:
@@ -259,6 +277,8 @@ class MCPHubReloadServerButton(CoordinatorEntity[MCPHubCoordinator], ButtonEntit
 
 class MCPHubDynamicToolButton(CoordinatorEntity[MCPHubCoordinator], ButtonEntity):
     """Button to invoke zero-argument action tools."""
+
+    _attr_entity_registry_enabled_default = False
 
     def __init__(
         self,

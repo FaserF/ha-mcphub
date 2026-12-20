@@ -105,44 +105,61 @@ async def async_setup_entry(
         for description in GATEWAY_SENSOR_TYPES
     ]
 
-    # Process all registered servers
-    servers = coordinator.data.get("servers", [])
-    for server in servers:
-        name = server.get("name", "")
-        if not name or not _is_server_enabled(entry, name):
-            continue
+    tracked_sensor_keys: set[str] = set()
 
-        entities.append(MCPHubServerSensor(coordinator, entry, name))
-
-        tools = server.get("tools", [])
-        for tool in tools:
-            if not isinstance(tool, dict):
+    def _sync_servers() -> None:
+        if not coordinator.data:
+            return
+        new_entities: list[SensorEntity] = []
+        servers = coordinator.data.get("servers", [])
+        for server in servers:
+            name = server.get("name", "")
+            if not name or not _is_server_enabled(entry, name):
                 continue
-            tool_name = tool.get("name", "")
-            req_params = (tool.get("inputSchema") or {}).get("required", [])
-            props = list((tool.get("inputSchema") or {}).get("properties", {}).keys())
 
-            is_query = any(
-                term in tool_name.lower()
-                for term in (
-                    "status",
-                    "health",
-                    "stats",
-                    "overview",
-                    "info",
-                    "get_",
-                    "list_",
+            srv_key = f"srv:{name}"
+            if srv_key not in tracked_sensor_keys:
+                tracked_sensor_keys.add(srv_key)
+                new_entities.append(MCPHubServerSensor(coordinator, entry, name))
+
+            tools = server.get("tools", [])
+            for tool in tools:
+                if not isinstance(tool, dict):
+                    continue
+                tool_name = tool.get("name", "")
+                req_params = (tool.get("inputSchema") or {}).get("required", [])
+                props = list((tool.get("inputSchema") or {}).get("properties", {}).keys())
+
+                is_query = any(
+                    term in tool_name.lower()
+                    for term in (
+                        "status",
+                        "health",
+                        "stats",
+                        "overview",
+                        "info",
+                        "get_",
+                        "list_",
+                    )
                 )
-            )
 
-            if (
-                (not req_params or len(req_params) == 0)
-                and (not props or len(props) == 0)
-                and is_query
-            ):
-                entities.append(MCPHubDynamicToolSensor(coordinator, entry, name, tool))
+                if (
+                    (not req_params or len(req_params) == 0)
+                    and (not props or len(props) == 0)
+                    and is_query
+                ):
+                    tool_key = f"tool:{name}:{tool_name}"
+                    if tool_key not in tracked_sensor_keys:
+                        tracked_sensor_keys.add(tool_key)
+                        new_entities.append(
+                            MCPHubDynamicToolSensor(coordinator, entry, name, tool)
+                        )
+        if new_entities:
+            async_add_entities(new_entities)
 
     async_add_entities(entities)
+    _sync_servers()
+    entry.async_on_unload(coordinator.async_add_listener(_sync_servers))
 
     # Process dynamically mapped sensors (e.g. Printer status, Uptime, Toner markers)
     tracked_sensors: set[str] = set()
@@ -159,7 +176,7 @@ async def async_setup_entry(
         if not sensor_mappings:
             return
 
-        mapped_data = coordinator.data.get("mapped_data", {})
+        mapped_data = (coordinator.data or {}).get("mapped_data", {})
         new_sensors: list[SensorEntity] = []
 
         for mapping, entity_cfg in sensor_mappings:
@@ -311,6 +328,8 @@ class MCPHubServerSensor(CoordinatorEntity[MCPHubCoordinator], SensorEntity):
 
 class MCPHubDynamicToolSensor(CoordinatorEntity[MCPHubCoordinator], SensorEntity):
     """Dynamic sensor reflecting zero-argument query tool status."""
+
+    _attr_entity_registry_enabled_default = False
 
     def __init__(
         self,

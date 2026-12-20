@@ -64,43 +64,55 @@ async def async_setup_entry(
     coordinator: MCPHubCoordinator = hass.data[DOMAIN][entry.entry_id][DATA_COORDINATOR]
     client: MCPHubClient = hass.data[DOMAIN][entry.entry_id][DATA_CLIENT]
 
-    entities: list[SwitchEntity] = []
+    tracked_tool_keys: set[str] = set()
 
-    for server in coordinator.data.get("servers", []):
-        name = server.get("name", "")
-        if not name or not _is_server_enabled(entry, name):
-            continue
-        entities.append(MCPHubServerEnableSwitch(coordinator, client, entry, name))
-
-        tools = server.get("tools", [])
-        for tool in tools:
-            if not isinstance(tool, dict):
+    def _sync_servers() -> None:
+        if not coordinator.data:
+            return
+        new_entities: list[SwitchEntity] = []
+        for server in coordinator.data.get("servers", []):
+            name = server.get("name", "")
+            if not name or not _is_server_enabled(entry, name):
                 continue
-            schema = tool.get("inputSchema") or {}
-            props = schema.get("properties", {})
-            req_params = schema.get("required", [])
+            srv_key = f"srv:{name}"
+            if srv_key not in tracked_tool_keys:
+                tracked_tool_keys.add(srv_key)
+                new_entities.append(MCPHubServerEnableSwitch(coordinator, client, entry, name))
 
-            bool_props = [
-                k
-                for k, v in props.items()
-                if isinstance(v, dict) and v.get("type") == "boolean"
-            ]
-            if len(bool_props) == 1:
-                bool_param = bool_props[0]
-                other_req = [p for p in req_params if p != bool_param]
-                if not other_req:
-                    entities.append(
-                        MCPHubDynamicToolSwitch(
-                            coordinator=coordinator,
-                            client=client,
-                            entry=entry,
-                            server_name=name,
-                            tool=tool,
-                            param_name=bool_param,
-                        )
-                    )
+            for tool in server.get("tools", []):
+                if not isinstance(tool, dict):
+                    continue
+                schema = tool.get("inputSchema") or {}
+                props = schema.get("properties", {})
+                req_params = schema.get("required", [])
 
-    async_add_entities(entities)
+                bool_props = [
+                    k
+                    for k, v in props.items()
+                    if isinstance(v, dict) and v.get("type") == "boolean"
+                ]
+                if len(bool_props) == 1:
+                    bool_param = bool_props[0]
+                    other_req = [p for p in req_params if p != bool_param]
+                    if not other_req:
+                        tool_key = f"tool:{name}:{tool.get('name', '')}"
+                        if tool_key not in tracked_tool_keys:
+                            tracked_tool_keys.add(tool_key)
+                            new_entities.append(
+                                MCPHubDynamicToolSwitch(
+                                    coordinator=coordinator,
+                                    client=client,
+                                    entry=entry,
+                                    server_name=name,
+                                    tool=tool,
+                                    param_name=bool_param,
+                                )
+                            )
+        if new_entities:
+            async_add_entities(new_entities)
+
+    _sync_servers()
+    entry.async_on_unload(coordinator.async_add_listener(_sync_servers))
 
     # Process dynamically mapped switches (e.g. Printer power switch)
     tracked_switches: set[str] = set()
@@ -117,7 +129,7 @@ async def async_setup_entry(
         if not switch_mappings:
             return
 
-        mapped_data = coordinator.data.get("mapped_data", {})
+        mapped_data = (coordinator.data or {}).get("mapped_data", {})
         new_switches: list[SwitchEntity] = []
 
         for mapping, entity_cfg in switch_mappings:
@@ -210,6 +222,8 @@ class MCPHubServerEnableSwitch(CoordinatorEntity[MCPHubCoordinator], SwitchEntit
 
 class MCPHubDynamicToolSwitch(CoordinatorEntity[MCPHubCoordinator], SwitchEntity):
     """Switch that calls a single-boolean tool on turn_on / turn_off."""
+
+    _attr_entity_registry_enabled_default = False
 
     def __init__(
         self,

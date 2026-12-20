@@ -43,7 +43,29 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = MCPHubCoordinator(
         hass, client, poll_interval=poll_interval, config_entry=entry
     )
-    await coordinator.async_config_entry_first_refresh()
+    import asyncio
+
+    try:
+        await asyncio.wait_for(coordinator.async_config_entry_first_refresh(), timeout=3.0)
+    except TimeoutError:
+        _LOGGER.info(
+            "MCPHub initial refresh exceeded 3.0s budget; continuing startup and refreshing in background"
+        )
+        entry.async_create_background_task(
+            hass,
+            coordinator.async_refresh(),
+            f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
+        )
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.info(
+            "MCPHub initial refresh failed (%s); continuing startup and refreshing in background",
+            err,
+        )
+        entry.async_create_background_task(
+            hass,
+            coordinator.async_refresh(),
+            f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
+        )
 
     hass.data[DOMAIN][entry.entry_id] = {
         DATA_CLIENT: client,
