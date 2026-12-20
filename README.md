@@ -176,10 +176,6 @@ action: mcphub.clear_cache
 ```
 
 ---
-
-## 📄 License
-
-MIT © [Fabian Seitz](https://github.com/FaserF)
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
@@ -210,7 +206,7 @@ MIT © [Fabian Seitz](https://github.com/FaserF)
 
 </div>
 
-More sponsorship options: [https://fabiseitz.de/sponsor.html](https://fabiseitz.de/sponsor.html)
+More sponsorship options: [https://github.com/sponsors/FaserF](https://github.com/sponsors/FaserF)
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
