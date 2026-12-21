@@ -128,7 +128,9 @@ async def async_setup_entry(
                     continue
                 tool_name = tool.get("name", "")
                 req_params = (tool.get("inputSchema") or {}).get("required", [])
-                props = list((tool.get("inputSchema") or {}).get("properties", {}).keys())
+                props = list(
+                    (tool.get("inputSchema") or {}).get("properties", {}).keys()
+                )
 
                 is_query = any(
                     term in tool_name.lower()

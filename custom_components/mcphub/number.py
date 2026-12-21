@@ -85,14 +85,18 @@ async def async_setup_entry(
                 except (TypeError, ValueError):
                     min_val = 0.0
                 try:
-                    max_val = float(raw_max) if raw_max is not None else max(1000.0, min_val)
+                    max_val = (
+                        float(raw_max) if raw_max is not None else max(1000.0, min_val)
+                    )
                 except (TypeError, ValueError):
                     max_val = max(1000.0, min_val)
                 if max_val < min_val:
                     max_val = min_val
                 step = 1.0 if param_def.get("type") == "integer" else 0.1
                 try:
-                    default_val = float(raw_default) if raw_default is not None else min_val
+                    default_val = (
+                        float(raw_default) if raw_default is not None else min_val
+                    )
                 except (TypeError, ValueError):
                     default_val = min_val
 

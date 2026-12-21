@@ -20,8 +20,8 @@ from .const import (
     PLATFORMS,
 )
 from .coordinator import MCPHubCoordinator
-from .services import async_setup_services, async_unload_services
 from .frontend import async_setup_frontend
+from .services import async_setup_services, async_unload_services
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -46,7 +46,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     import asyncio
 
     try:
-        await asyncio.wait_for(coordinator.async_config_entry_first_refresh(), timeout=3.0)
+        await asyncio.wait_for(
+            coordinator.async_config_entry_first_refresh(), timeout=3.0
+        )
     except TimeoutError:
         _LOGGER.info(
             "MCPHub initial refresh exceeded 3.0s budget; continuing startup and refreshing in background"
@@ -81,8 +83,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
-    show_sidebar = bool(entry.options.get('show_in_sidebar', False))
-    entry.async_on_unload(await async_setup_frontend(hass, show_in_sidebar=show_sidebar))
+    show_sidebar = bool(entry.options.get("show_in_sidebar", False))
+    entry.async_on_unload(
+        await async_setup_frontend(hass, show_in_sidebar=show_sidebar)
+    )
     return True
 
 

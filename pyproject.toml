@@ -23,6 +23,7 @@ test = [
 ]
 
 [tool.ruff]
+extend = ".github/faserf/ruff.toml"
 target-version = "py312"
 line-length = 88
 
@@ -50,6 +51,7 @@ disallow_untyped_defs = true
 disable_error_code = ["misc", "call-arg", "import-untyped", "union-attr", "typeddict-unknown-key", "arg-type", "return-value"]
 
 [tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
 testpaths = [
     "tests",
 ]

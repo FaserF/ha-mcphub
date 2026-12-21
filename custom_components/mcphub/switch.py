@@ -77,7 +77,9 @@ async def async_setup_entry(
             srv_key = f"srv:{name}"
             if srv_key not in tracked_tool_keys:
                 tracked_tool_keys.add(srv_key)
-                new_entities.append(MCPHubServerEnableSwitch(coordinator, client, entry, name))
+                new_entities.append(
+                    MCPHubServerEnableSwitch(coordinator, client, entry, name)
+                )
 
             for tool in server.get("tools", []):
                 if not isinstance(tool, dict):
