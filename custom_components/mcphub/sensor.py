@@ -434,7 +434,8 @@ class MCPHubMappedSensor(CoordinatorEntity[MCPHubCoordinator], SensorEntity):
             self._attr_name = render_template_str(name_tpl, {"item": collection_item})
         else:
             self._attr_unique_id = f"{entry.entry_id}_{clean_id}_{entity_cfg.key}"
-            self._attr_name = entity_cfg.name
+            self._attr_name = entity_cfg.name or entity_cfg.key
+        self._attr_native_value: Any = None
 
         cls_str = (entity_cfg.device_class or "").lower()
         if cls_str == "enum":

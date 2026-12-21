@@ -12,6 +12,10 @@
   "connectivity": [
     "network"
   ],
+  "dependencies": [
+    "http",
+    "panel_custom"
+  ],
   "documentation": "https://faserf.github.io/ha-mcphub/",
   "integration_type": "hub",
   "iot_class": "local_polling",
@@ -20,9 +24,5 @@
   "requirements": [
     "faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v2.4.0/faserf_ha_templates-2.4.0-py3-none-any.whl"
   ],
-  "version": "1.0.1-dev0",
-  "dependencies": [
-    "http",
-    "panel_custom"
-  ]
+  "version": "1.0.1-dev0"
 }
