@@ -16,7 +16,15 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .client import CannotConnect, InvalidAuth, MCPHubClient
-from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
+from .config_flow_base import (
+    BaseConfigFlow,
+    BaseOptionsFlow,
+    build_boolean_selector,
+    build_number_selector,
+    build_password_selector,
+    build_text_selector,
+    build_url_selector,
+)
 from .const import (
     CONF_API_KEY,
     CONF_API_URL,
@@ -83,15 +91,73 @@ class MCPHubConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_API_URL, default=DEFAULT_API_URL): str,
-                vol.Required(CONF_API_KEY): str,
-                vol.Optional(CONF_DEFAULT_GROUP, default=DEFAULT_DEFAULT_GROUP): str,
+                vol.Required(CONF_API_URL, default=DEFAULT_API_URL): build_url_selector(),
+                vol.Required(CONF_API_KEY): build_password_selector(),
+                vol.Optional(CONF_DEFAULT_GROUP, default=DEFAULT_DEFAULT_GROUP): build_text_selector(),
             }
         )
 
+        return self.async_show_start_screen(schema, errors=errors)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Handle reconfiguration of MCPHub connection."""
+        errors: dict[str, str] = {}
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            url = user_input[CONF_API_URL].rstrip("/")
+            key = user_input[CONF_API_KEY].strip()
+            client = MCPHubClient(url, key, session=async_get_clientsession(self.hass))
+            try:
+                await client.async_get_servers()
+            except CannotConnect:
+                errors["base"] = "cannot_connect"
+            except InvalidAuth:
+                errors["base"] = "invalid_auth"
+            else:
+                return await self.async_reconfigure_entry(
+                    {
+                        CONF_API_URL: url,
+                        CONF_API_KEY: key,
+                        CONF_DEFAULT_GROUP: user_input.get(CONF_DEFAULT_GROUP, DEFAULT_DEFAULT_GROUP),
+                    }
+                )
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_API_URL, default=entry.data.get(CONF_API_URL, DEFAULT_API_URL)): build_url_selector(),
+                vol.Required(CONF_API_KEY, default=entry.data.get(CONF_API_KEY, "")): build_password_selector(),
+                vol.Optional(CONF_DEFAULT_GROUP, default=entry.data.get(CONF_DEFAULT_GROUP, DEFAULT_DEFAULT_GROUP)): build_text_selector(),
+            }
+        )
+        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
+
+    async def async_step_reauth(
+        self, entry_data: dict[str, Any]
+    ) -> ConfigFlowResult:
+        """Handle reauthentication request."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Confirm updated Bearer API key for MCPHub."""
+        errors: dict[str, str] = {}
+        entry = self._get_reauth_entry()
+        if user_input is not None:
+            key = user_input[CONF_API_KEY].strip()
+            client = MCPHubClient(entry.data[CONF_API_URL], key, session=async_get_clientsession(self.hass))
+            try:
+                await client.async_get_servers()
+            except CannotConnect:
+                errors["base"] = "cannot_connect"
+            except InvalidAuth:
+                errors["base"] = "invalid_auth"
+            else:
+                return await self.async_reauth_entry({CONF_API_KEY: key})
         return self.async_show_form(
-            step_id="user",
-            data_schema=schema,
+            step_id="reauth_confirm",
+            data_schema=vol.Schema({vol.Required(CONF_API_KEY): build_password_selector()}),
             errors=errors,
         )
 
@@ -254,15 +320,15 @@ class MCPHubOptionsFlowHandler(BaseOptionsFlow):
 
         schema = vol.Schema(
             {
-                vol.Optional(CONF_POLL_INTERVAL, default=current_poll): int,
-                vol.Optional(CONF_DEFAULT_GROUP, default=current_group): str,
-                vol.Optional(CONF_AUTO_IMPORT_NEW, default=auto_import): bool,
+                vol.Optional(CONF_POLL_INTERVAL, default=current_poll): build_number_selector(10, 3600, step=10, unit="s"),
+                vol.Optional(CONF_DEFAULT_GROUP, default=current_group): build_text_selector(),
+                vol.Optional(CONF_AUTO_IMPORT_NEW, default=auto_import): build_boolean_selector(),
                 vol.Optional(
                     CONF_ENABLED_SERVERS, default=current_enabled
                 ): cv.multi_select(server_options),
                 vol.Optional(
                     CONF_CUSTOM_MAPPINGS, default=current_mappings_str
-                ): cv.string,
+                ): build_text_selector(multiline=True),
             }
         )
 
