@@ -91,9 +91,13 @@ class MCPHubConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_API_URL, default=DEFAULT_API_URL): build_url_selector(),
+                vol.Required(
+                    CONF_API_URL, default=DEFAULT_API_URL
+                ): build_url_selector(),
                 vol.Required(CONF_API_KEY): build_password_selector(),
-                vol.Optional(CONF_DEFAULT_GROUP, default=DEFAULT_DEFAULT_GROUP): build_text_selector(),
+                vol.Optional(
+                    CONF_DEFAULT_GROUP, default=DEFAULT_DEFAULT_GROUP
+                ): build_text_selector(),
             }
         )
 
@@ -120,21 +124,30 @@ class MCPHubConfigFlow(BaseConfigFlow, domain=DOMAIN):
                     {
                         CONF_API_URL: url,
                         CONF_API_KEY: key,
-                        CONF_DEFAULT_GROUP: user_input.get(CONF_DEFAULT_GROUP, DEFAULT_DEFAULT_GROUP),
+                        CONF_DEFAULT_GROUP: user_input.get(
+                            CONF_DEFAULT_GROUP, DEFAULT_DEFAULT_GROUP
+                        ),
                     }
                 )
         schema = vol.Schema(
             {
-                vol.Required(CONF_API_URL, default=entry.data.get(CONF_API_URL, DEFAULT_API_URL)): build_url_selector(),
-                vol.Required(CONF_API_KEY, default=entry.data.get(CONF_API_KEY, "")): build_password_selector(),
-                vol.Optional(CONF_DEFAULT_GROUP, default=entry.data.get(CONF_DEFAULT_GROUP, DEFAULT_DEFAULT_GROUP)): build_text_selector(),
+                vol.Required(
+                    CONF_API_URL, default=entry.data.get(CONF_API_URL, DEFAULT_API_URL)
+                ): build_url_selector(),
+                vol.Required(
+                    CONF_API_KEY, default=entry.data.get(CONF_API_KEY, "")
+                ): build_password_selector(),
+                vol.Optional(
+                    CONF_DEFAULT_GROUP,
+                    default=entry.data.get(CONF_DEFAULT_GROUP, DEFAULT_DEFAULT_GROUP),
+                ): build_text_selector(),
             }
         )
-        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="reconfigure", data_schema=schema, errors=errors
+        )
 
-    async def async_step_reauth(
-        self, entry_data: dict[str, Any]
-    ) -> ConfigFlowResult:
+    async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
         """Handle reauthentication request."""
         return await self.async_step_reauth_confirm()
 
@@ -146,7 +159,11 @@ class MCPHubConfigFlow(BaseConfigFlow, domain=DOMAIN):
         entry = self._get_reauth_entry()
         if user_input is not None:
             key = user_input[CONF_API_KEY].strip()
-            client = MCPHubClient(entry.data[CONF_API_URL], key, session=async_get_clientsession(self.hass))
+            client = MCPHubClient(
+                entry.data[CONF_API_URL],
+                key,
+                session=async_get_clientsession(self.hass),
+            )
             try:
                 await client.async_get_servers()
             except CannotConnect:
@@ -157,7 +174,9 @@ class MCPHubConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 return await self.async_reauth_entry({CONF_API_KEY: key})
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_API_KEY): build_password_selector()}),
+            data_schema=vol.Schema(
+                {vol.Required(CONF_API_KEY): build_password_selector()}
+            ),
             errors=errors,
         )
 
@@ -320,9 +339,15 @@ class MCPHubOptionsFlowHandler(BaseOptionsFlow):
 
         schema = vol.Schema(
             {
-                vol.Optional(CONF_POLL_INTERVAL, default=current_poll): build_number_selector(10, 3600, step=10, unit="s"),
-                vol.Optional(CONF_DEFAULT_GROUP, default=current_group): build_text_selector(),
-                vol.Optional(CONF_AUTO_IMPORT_NEW, default=auto_import): build_boolean_selector(),
+                vol.Optional(
+                    CONF_POLL_INTERVAL, default=current_poll
+                ): build_number_selector(10, 3600, step=10, unit="s"),
+                vol.Optional(
+                    CONF_DEFAULT_GROUP, default=current_group
+                ): build_text_selector(),
+                vol.Optional(
+                    CONF_AUTO_IMPORT_NEW, default=auto_import
+                ): build_boolean_selector(),
                 vol.Optional(
                     CONF_ENABLED_SERVERS, default=current_enabled
                 ): cv.multi_select(server_options),
