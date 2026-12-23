@@ -77,7 +77,7 @@ Home Assistant custom integration for MCPHub - Model Context Protocol gateway an
 
 | Connector | Protocol | Integration |
 | :--- | :--- | :--- |
-| **MCPHub** | `auto-discovery` | Centralized MCP tool gateway |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
 ## 🛠️ Troubleshooting
 
