@@ -532,7 +532,7 @@ class MockUpdateEntity(MockEntity):
 upd_module.UpdateEntity = MockUpdateEntity
 upd_module.UpdateEntityDescription = MockEntityDescription
 upd_module.UpdateDeviceClass = types.SimpleNamespace(FIRMWARE="firmware")
-upd_module.UpdateEntityFeature = types.SimpleNamespace(INSTALL=1, PROGRESS=2)
+upd_module.UpdateEntityFeature = types.SimpleNamespace(INSTALL=1, BACKUP=2, PROGRESS=4, SPECIFIC_VERSION=8, RELEASE_NOTES=16)
 
 # Media Player module
 mp_module = sys.modules["homeassistant.components.media_player"]
