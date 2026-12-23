@@ -95,5 +95,18 @@
         "name": "Status aktualisieren"
       }
     }
+  },
+  "issues": {
+    "restart_required": {
+      "title": "Neustart erforderlich für Update von {domain}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Home Assistant neu starten",
+            "description": "{domain} wurde auf {version} aktualisiert. Bestätige, um Home Assistant jetzt neu zu starten."
+          }
+        }
+      }
+    }
   }
 }

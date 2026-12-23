@@ -28,6 +28,7 @@ from .const import (
 )
 from .coordinator import MCPHubCoordinator
 from .helpers import get_server_device_info
+from .self_update_base import async_setup_self_update
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -85,6 +86,7 @@ async def async_setup_entry(
             )
 
     async_add_entities(entities)
+    await async_setup_self_update(hass, entry, async_add_entities)
 
 
 class MCPHubServerUpdateEntity(CoordinatorEntity[MCPHubCoordinator], UpdateEntity):
