@@ -67,6 +67,8 @@ Home Assistant custom integration for MCPHub - Model Context Protocol gateway an
 | `auto_import_new` | `config:servers, options:init` | `string/auto` | Automatically import new servers in the future |
 | `enabled_servers` | `config:servers, options:init` | `string/auto` | Selected MCP Servers |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
+| `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `poll_interval` | `options:init` | `option` | Status Update Interval (seconds) |
 
 ## 🔌 Services & Endpoints
