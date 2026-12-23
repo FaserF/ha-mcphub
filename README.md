@@ -44,7 +44,7 @@ Home Assistant custom integration for MCPHub - Model Context Protocol gateway an
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-mcphub`
 - **HA Domain:** `mcphub` (`local_polling`)
-- **Detected CLI Flags:** 8 option(s)
+- **Detected CLI Flags:** 3 option(s)
 
 ## 📋 Prerequisites
 
@@ -77,7 +77,7 @@ Home Assistant custom integration for MCPHub - Model Context Protocol gateway an
 
 | Connector | Protocol | Integration |
 | :--- | :--- | :--- |
-| **MCPHub** | `auto-discovery` | Centralized MCP tool gateway |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
 ## 🛠️ Troubleshooting
 
