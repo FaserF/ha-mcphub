@@ -35,148 +35,61 @@ Home Assistant custom integration for MCPHub - Model Context Protocol gateway an
 [🛡️ Security](https://faserf.github.io/ha-mcphub/security/)
 <!-- readme:docs-end -->
 
-<!-- readme:custom-start -->
-A Home Assistant custom integration for **MCPHub** — the central Model Context Protocol (MCP) gateway, router, and control plane.
+<!-- readme:auto-start -->
 
-Dynamically maps all your registered MCP servers into dedicated, first-class Home Assistant devices, generates native sensors, switches, and action buttons for zero-parameter tools, and exposes the full catalog of over 750 tools to Home Assistant automations, scripts, and voice agents.
+## 🏗️ Architecture Overview
 
----
+Home Assistant custom integration for MCPHub - Model Context Protocol gateway and dynamic tool entities (`v1.0.1-dev0`)
 
-## 🌟 Key Architecture & Capabilities
+- **Type:** `ha-integration`
+- **Repository:** `https://github.com/FaserF/ha-mcphub`
+- **HA Domain:** `mcphub` (`local_polling`)
+- **Detected CLI Flags:** 3 option(s)
 
-### 1. 🌐 Central Gateway Hub & Telemetry
+## 📋 Prerequisites
 
-- **Gateway Device**: Creates a master device representing the MCPHub control plane.
-- **Real-Time Health Monitoring**: Tracks roundtrip API response latency in milliseconds (`sensor.mcphub_gateway_latency`).
-- **Fleet Statistics**: Tracks connected servers, total registered servers, and aggregate tool catalog counts in real-time.
-- **Cache Management**: Instantly purge tool discovery and schema caches (`button.mcphub_gateway_clear_cache`).
+- Home Assistant `2025.1.0+`
+- HACS / Home Assistant Marketplace (recommended) or manual copy
 
-### 2. 🧩 Server Device Mapping
+## 🚀 Quickstart
 
-Every registered MCP server selected during setup (e.g. `github`, `slack`, `rocketchat`, `postgres`, `sqlite`, `filesystem`, `brave-search`, etc.) is dynamically mapped into its own **dedicated Home Assistant Device** with:
-
-- **Software Version & Transport Mode**: Displays real firmware/software versions and protocol transport (`STDIO`, `STREAMABLE-HTTP`, `SSE`).
-- **Web UI Visit Shortcut**: Direct link to the service dashboard if available.
-- **Per-Server Online Connectivity**: Binary sensor (`binary_sensor.mcphub_<server>_online`) reflecting live MCPHub heartbeat.
-- **Server Lifecycle Switch**: Power switch (`switch.mcphub_<server>_enabled`) to enable or disable individual MCP servers on demand without container restarts.
-- **Service Restart Button**: Action button (`button.mcphub_<server>_restart_reload`) triggering an immediate process reconnect.
-
-### 3. ⚡ Autonomous Zero-Parameter Tool Transformation
-
-MCPHub integration scans the JSON schemas of all registered tools and **automatically synthesizes native Home Assistant entities**:
-
-- **Diagnostic & Query Sensors**: Tools like `get_status`, `get_stats`, `overview`, `health_check`, `top_stories`, or `list_tables` that take zero required parameters are automatically instantiated as live state sensors with tool schemas in their attributes.
-- **Action & Routine Buttons**: Tools like `reboot`, `restart`, `clear_cache`, `flush`, `wake_on_lan`, or `sync` that take zero required parameters are automatically synthesized as one-click action buttons.
-
-### 4. 🛡️ Conflict & Native Integration Guardrails
-
-MCPHub actively inspects your Home Assistant setup and prevents duplicate entities:
-
-- **Smart Conflict Warning**: During the Setup Flow and Options Flow, servers already covered by native integrations (such as `ha-omniroute`, `ha-shielddns`, `ha-komodo`, `ha-openwrt`, `ha-paseo`, `ha-jules`, or `home-assistant`) are clearly flagged (`⚠️ (Native Integration)`) and unselected by default.
-- **Future-Proof Auto-Import Toggle**: Choose whether newly registered servers in MCPHub should be automatically provisioned as Home Assistant devices or require manual selection.
-
----
-
-<!-- ha-marketplace:exclude-start -->
-## 🚀 Installation
-
-### Option 1: Home Assistant Marketplace (fka HACS) (Recommended)
-
-1. Open **Home Assistant Marketplace (fka HACS)** in your Home Assistant.
-2. Click the three dots in the upper right corner and select **Custom repositories**.
-3. Add `https://github.com/FaserF/ha-mcphub` with category **Integration**.
-4. Search for **MCPHub Gateway** and click **Download**.
-5. Restart Home Assistant.
-
-### Option 2: Manual Installation
-
-1. Download the latest release `.zip` from the [Releases page](https://github.com/FaserF/ha-mcphub/releases).
-2. Extract and copy the `custom_components/mcphub/` directory into your Home Assistant `/config/custom_components/` folder.
-3. Restart Home Assistant.
-
----
-<!-- ha-marketplace:exclude-end -->
+1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/mcphub` into your HA `/config/custom_components/`.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration** and select **MCPHub Gateway**.
 
 ## ⚙️ Configuration
 
-1. In Home Assistant, navigate to **Settings > Devices & Services > Add Integration**.
-2. Search for **MCPHub Gateway**.
-3. Enter your connection details:
-   - **MCPHub Base URL**: e.g. `http://homeassistant.local:3000` or `http://localhost:3000`
-   - **Bearer API Key**: Your MCPHub authorization token (e.g. `mcphub_...`)
-   - **Default Tool Group**: Fallback routing group (default: `$smart`)
-4. In the **Select MCP Servers** step, check the servers you want to expose as Home Assistant devices.
+| Key | Scope | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `api_url` | `config:user` | `string/auto` | MCPHub Base URL |
+| `api_key` | `config:user` | `string/auto` | Bearer API Key |
+| `default_group` | `config:user, options:init` | `string/auto` | Default Tool Execution Group |
+| `auto_import_new` | `config:servers, options:init` | `string/auto` | Automatically import new servers in the future |
+| `enabled_servers` | `config:servers, options:init` | `string/auto` | Selected MCP Servers |
+| `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `poll_interval` | `options:init` | `option` | Status Update Interval (seconds) |
 
-### Options Flow Settings
+## 🔌 Services & Endpoints
 
-Click **Configure** on the MCPHub integration card to:
+**Home Assistant Services:** `mcphub.call_tool`, `mcphub.clear_cache`, `mcphub.discover_tools`, `mcphub.reload_server`, `mcphub.toggle_server`
 
-- Adjust polling interval (seconds).
-- Switch the default smart routing group.
-- Toggle automatic import for newly discovered MCP servers.
-- Reconfigure enabled/disabled server devices.
+## 🔗 Automatic FaserF Ecosystem Connectors
 
----
+| Connector | Protocol | Integration |
+| :--- | :--- | :--- |
+| **MCPHub** | `auto-discovery` | Centralized MCP tool gateway |
 
-## 🛠️ Service & Action Reference
+## 🛠️ Troubleshooting
 
-### `mcphub.call_tool`
+- `cannot_connect`: Failed to connect to MCPHub. Check the URL and server connectivity.
+- `invalid_auth`: Invalid Bearer API key.
+- `invalid_url`: Invalid URL format.
+- `no_results`: No matching results found. Please adjust your search.
+- `privacy_required`: Please confirm the data processing notice to continue.
+- `timeout`: Connection timed out. Please try again.
+- `unknown`: Unexpected error occurred.
 
-Execute any tool across any registered MCP server or `$smart` routing group with full JSON response support.
-
-```yaml
-action: mcphub.call_tool
-data:
-  server: "github"
-  tool_name: "github-get_issue"
-  arguments:
-    owner: "home-assistant"
-    repo: "core"
-    issue_number: 12345
-response_variable: issue_result
-```
-
-### `mcphub.discover_tools`
-
-Dynamically inspect and query tool catalogs and parameter definitions for a specific server or smart routing group.
-
-```yaml
-action: mcphub.discover_tools
-data:
-  server_or_group: "$smart"
-response_variable: catalog
-```
-
-### `mcphub.reload_server`
-
-Instruct MCPHub to restart and reconnect an MCP server connection.
-
-```yaml
-action: mcphub.reload_server
-data:
-  server_name: "postgres"
-```
-
-### `mcphub.toggle_server`
-
-Toggle an MCP server between enabled and disabled in MCPHub.
-
-```yaml
-action: mcphub.toggle_server
-data:
-  server_name: "steam"
-```
-
-### `mcphub.clear_cache`
-
-Flush all cached tool schemas and routing caches.
-
-```yaml
-action: mcphub.clear_cache
-```
-
----
-<!-- readme:custom-end -->
+<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->
