@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import timedelta
 from typing import Any
 
+import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import (
@@ -22,6 +24,8 @@ from .custom_mapping import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+_TRANSIENT_RETRIES = 2
+_TRANSIENT_RETRY_DELAY = 1.0
 
 
 class MCPHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -46,16 +50,38 @@ class MCPHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch status overview and poll all active custom mapped devices."""
-        try:
-            data = await self.client.async_get_status_overview()
-        except InvalidAuth as err:
-            raise UpdateFailed(f"Authentication error updating MCPHub: {err}") from err
-        except CannotConnect as err:
-            raise UpdateFailed(f"Connection error updating MCPHub: {err}") from err
-        except Exception as err:
-            raise UpdateFailed(
-                f"Unexpected error communicating with MCPHub: {err}"
-            ) from err
+        data: dict[str, Any] | None = None
+        for attempt in range(1, _TRANSIENT_RETRIES + 2):
+            try:
+                data = await self.client.async_get_status_overview()
+                break
+            except InvalidAuth as err:
+                raise UpdateFailed(
+                    f"Authentication error updating MCPHub: {err}"
+                ) from err
+            except (
+                CannotConnect,
+                aiohttp.ServerDisconnectedError,
+                aiohttp.ClientError,
+            ) as err:
+                if attempt <= _TRANSIENT_RETRIES:
+                    _LOGGER.debug(
+                        "Transient error updating MCPHub (attempt %d/%d): %s: %s; retrying",
+                        attempt,
+                        _TRANSIENT_RETRIES + 1,
+                        type(err).__name__,
+                        err,
+                    )
+                    await asyncio.sleep(_TRANSIENT_RETRY_DELAY * attempt)
+                    continue
+                raise UpdateFailed(
+                    f"Connection error updating MCPHub: {type(err).__name__}: {err}"
+                ) from err
+            except Exception as err:
+                raise UpdateFailed(
+                    f"Unexpected error communicating with MCPHub: {err}"
+                ) from err
+        assert data is not None
 
         mappings = (
             load_mappings_from_entry(self.config_entry)
