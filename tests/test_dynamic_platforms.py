@@ -9,7 +9,9 @@ from homeassistant.core import HomeAssistant
 
 from custom_components.mcphub.image import async_setup_entry as async_setup_image
 from custom_components.mcphub.number import async_setup_entry as async_setup_number
+from custom_components.mcphub.self_update_base import FaserFIntegrationSelfUpdateEntity
 from custom_components.mcphub.text import async_setup_entry as async_setup_text
+from custom_components.mcphub.update import MCPHubServerUpdateEntity
 from custom_components.mcphub.update import async_setup_entry as async_setup_update
 
 
@@ -174,8 +176,16 @@ async def test_dynamic_update_platform(hass: HomeAssistant) -> None:
         hass, entry, lambda entities: added_entities.extend(entities)
     )
 
-    assert len(added_entities) == 1
-    update_entity = added_entities[0]
+    assert len(added_entities) == 2
+    server_updates = [
+        e for e in added_entities if isinstance(e, MCPHubServerUpdateEntity)
+    ]
+    self_updates = [
+        e for e in added_entities if isinstance(e, FaserFIntegrationSelfUpdateEntity)
+    ]
+    assert len(server_updates) == 1
+    assert len(self_updates) == 1
+    update_entity = server_updates[0]
     assert update_entity.installed_version == "1.2.3"
 
     await update_entity.async_install(version=None, backup=False)
