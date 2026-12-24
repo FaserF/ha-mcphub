@@ -1,0 +1,43 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "connectivity": {
+        "default": "mdi:server-network"
+      }
+    },
+    "sensor": {
+      "connected_servers": {
+        "default": "mdi:lan-connect"
+      },
+      "total_servers": {
+        "default": "mdi:server"
+      },
+      "total_tools": {
+        "default": "mdi:tools"
+      },
+      "latency_ms": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "button": {
+      "clear_cache": {
+        "default": "mdi:broom"
+      },
+      "refresh": {
+        "default": "mdi:refresh"
+      }
+    },
+    "switch": {
+      "enable_server": {
+        "default": "mdi:toggle-switch-outline"
+      }
+    }
+  },
+  "services": {
+    "call_tool": "mdi:wrench-outline",
+    "reload_server": "mdi:reload",
+    "toggle_server": "mdi:power",
+    "clear_cache": "mdi:broom",
+    "discover_tools": "mdi:magnify"
+  }
+}
