@@ -10,6 +10,7 @@ from typing import Any
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
@@ -56,7 +57,7 @@ class MCPHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data = await self.client.async_get_status_overview()
                 break
             except InvalidAuth as err:
-                raise UpdateFailed(
+                raise ConfigEntryAuthFailed(
                     f"Authentication error updating MCPHub: {err}"
                 ) from err
             except (
