@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=MCPHub%20Gateway&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Home%20Assistant%20custom%20integration%20for%20MCPHub%20-%20Model%20Context%20Protocol%20gateway%20and%20dynam...&descAlignY=68&descSize=18" alt="MCPHub Gateway Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-mcphub" alt="MCPHub Gateway Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # MCPHub Gateway
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-mcphub/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-mcphub/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-mcphub/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-mcphub/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-mcphub/latest/mcphub.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-mcphub/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-mcphub?style=flat-square)](https://github.com/FaserF/ha-mcphub/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-mcphub.svg?style=flat-square)](LICENSE)
@@ -21,10 +21,7 @@ Home Assistant custom integration for MCPHub - Model Context Protocol gateway an
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-mcphub/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-mcphub/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-mcphub/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-mcphub/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
