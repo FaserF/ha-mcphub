@@ -8,6 +8,11 @@
           "api_url": "MCPHub Basis-URL",
           "api_key": "Bearer-API-Schlüssel",
           "default_group": "Standard-Routing-Gruppe"
+        },
+        "data_description": {
+          "api_url": "HTTP- oder HTTPS-Basis-URL deiner MCPHub-Gateway-Instanz (ohne abschließenden Schrägstrich).",
+          "api_key": "Bearer-API-Schlüssel zur Authentifizierung von REST- und Streamable-HTTP-MCP-Anfragen.",
+          "default_group": "Standard-Routing-Gruppe oder Servername in MCPHub, falls kein Ziel angegeben ist (z. B. $smart)."
         }
       },
       "servers": {
@@ -16,6 +21,34 @@
         "data": {
           "auto_import_new": "Neue Server zukünftig automatisch importieren",
           "enabled_servers": "Ausgewählte MCP-Server"
+        },
+        "data_description": {
+          "auto_import_new": "Wenn aktiviert, werden neu entdeckte MCP-Server automatisch als Home-Assistant-Geräte hinzugefügt.",
+          "enabled_servers": "Wähle aus, welche gefundenen MCP-Server als Geräte und Entitäten in Home Assistant eingebunden werden."
+        }
+      },
+      "reconfigure": {
+        "title": "MCPHub neu konfigurieren",
+        "description": "Aktualisiere die Verbindungs-URL, den Bearer-API-Schlüssel oder die Standard-Routing-Gruppe für dein MCPHub-Gateway.",
+        "data": {
+          "api_url": "MCPHub Basis-URL",
+          "api_key": "Bearer-API-Schlüssel",
+          "default_group": "Standard-Routing-Gruppe"
+        },
+        "data_description": {
+          "api_url": "HTTP- oder HTTPS-Basis-URL deiner MCPHub-Gateway-Instanz (ohne abschließenden Schrägstrich).",
+          "api_key": "Bearer-API-Schlüssel zur Authentifizierung von REST- und Streamable-HTTP-MCP-Anfragen.",
+          "default_group": "Standard-Routing-Gruppe oder Servername in MCPHub, falls kein Ziel angegeben ist (z. B. $smart)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "MCPHub erneut authentifizieren",
+        "description": "Der gespeicherte Bearer-API-Schlüssel ist nicht mehr gültig. Gib einen neuen API-Schlüssel ein, um die Verbindung wiederherzustellen.",
+        "data": {
+          "api_key": "Bearer-API-Schlüssel"
+        },
+        "data_description": {
+          "api_key": "Neuer Bearer-API-Schlüssel aus deiner MCPHub-Gateway-Instanz."
         }
       },
       "privacy": {
@@ -25,6 +58,11 @@
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
           "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        },
+        "data_description": {
+          "privacy_accepted": "Bestätige, dass du die Hinweise zur Datenverarbeitung und -speicherung gelesen hast.",
+          "sentinel_issues_opt_in": "Erlaube HA Sentinel, geschwärzte Fehlerdiagnosen zu senden, um Fehler schneller zu beheben.",
+          "sentinel_analytics_opt_in": "Erlaube HA Sentinel, anonyme Nutzungszähler zu senden (ohne Zugangsdaten oder personenbezogene Daten)."
         }
       }
     },
@@ -35,7 +73,9 @@
       "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",
       "timeout": "Zeitüberschreitung bei der Verbindung. Bitte erneut versuchen.",
       "invalid_url": "Ungültiges URL-Format.",
-      "no_results": "Keine passenden Ergebnisse gefunden. Bitte Suche anpassen."
+      "no_results": "Keine passenden Ergebnisse gefunden. Bitte Suche anpassen.",
+      "invalid_json": "Ungültige JSON-Syntax in den benutzerdefinierten Mappings.",
+      "invalid_json_list": "Benutzerdefinierte Mappings müssen eine gültige JSON-Liste sein."
     },
     "abort": {
       "already_configured": "Dieser MCPHub-Endpunkt ist bereits eingerichtet.",
@@ -62,7 +102,15 @@
           "poll_interval": "Aktualisierungsintervall (Sekunden)",
           "default_group": "Standard-Routing-Gruppe",
           "auto_import_new": "Neue Server zukünftig automatisch importieren",
-          "enabled_servers": "Aktivierte MCP-Server"
+          "enabled_servers": "Aktivierte MCP-Server",
+          "custom_mappings": "Benutzerdefinierte Geräte-Mappings (JSON)"
+        },
+        "data_description": {
+          "poll_interval": "Wie oft Home Assistant MCPHub auf Serverstatus und Tool-Inventar abfragt (10–3600 Sekunden).",
+          "default_group": "Standard-Routing-Gruppe oder Servername in MCPHub, falls kein Ziel angegeben ist (z. B. $smart).",
+          "auto_import_new": "Wenn aktiviert, werden neu entdeckte MCP-Server automatisch als Home-Assistant-Geräte hinzugefügt.",
+          "enabled_servers": "Wähle aus, welche MCP-Server als Geräte und Entitäten in Home Assistant eingebunden werden.",
+          "custom_mappings": "Optionale JSON-Liste für benutzerdefinierte Geräte- und Entitäts-Mappings von MCP-Tool-Antworten."
         },
         "sections": {
           "github_api": {
@@ -70,6 +118,9 @@
             "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
             "data": {
               "github_token": "GitHub Personal Access Token (optionales Override)"
+            },
+            "data_description": {
+              "github_token": "Optionaler GitHub-Token ausschließlich zur Prüfung von Integrations-Updates ohne anonyme Ratenbegrenzung."
             }
           }
         }

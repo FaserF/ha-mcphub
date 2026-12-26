@@ -8,6 +8,11 @@
           "api_url": "MCPHub Base URL",
           "api_key": "Bearer API Key",
           "default_group": "Default Tool Execution Group"
+        },
+        "data_description": {
+          "api_url": "Base HTTP or HTTPS URL of your MCPHub Gateway instance (without trailing slash).",
+          "api_key": "Bearer API key used to authenticate REST and Streamable HTTP MCP requests.",
+          "default_group": "Default MCPHub routing group or server name used when no target is specified (e.g. $smart)."
         }
       },
       "servers": {
@@ -16,6 +21,34 @@
         "data": {
           "auto_import_new": "Automatically import new servers in the future",
           "enabled_servers": "Selected MCP Servers"
+        },
+        "data_description": {
+          "auto_import_new": "When enabled, newly discovered MCP servers are automatically added as Home Assistant devices.",
+          "enabled_servers": "Choose which discovered MCP servers should be exposed as devices and entities in Home Assistant."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure MCPHub",
+        "description": "Update the connection URL, Bearer API key, or default execution group for your MCPHub gateway.",
+        "data": {
+          "api_url": "MCPHub Base URL",
+          "api_key": "Bearer API Key",
+          "default_group": "Default Tool Execution Group"
+        },
+        "data_description": {
+          "api_url": "Base HTTP or HTTPS URL of your MCPHub Gateway instance (without trailing slash).",
+          "api_key": "Bearer API key used to authenticate REST and Streamable HTTP MCP requests.",
+          "default_group": "Default MCPHub routing group or server name used when no target is specified (e.g. $smart)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate MCPHub",
+        "description": "The stored Bearer API key is no longer valid. Enter a new API key to restore connectivity.",
+        "data": {
+          "api_key": "Bearer API Key"
+        },
+        "data_description": {
+          "api_key": "New Bearer API key generated in your MCPHub Gateway instance."
         }
       },
       "privacy": {
@@ -25,6 +58,11 @@
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
           "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        },
+        "data_description": {
+          "privacy_accepted": "Confirm that you have reviewed how this integration processes and stores data.",
+          "sentinel_issues_opt_in": "Allow HA Sentinel to send redacted error diagnostics to help fix bugs faster.",
+          "sentinel_analytics_opt_in": "Allow HA Sentinel to send anonymous usage counters (no credentials or personal data)."
         }
       }
     },
@@ -35,7 +73,9 @@
       "privacy_required": "Please confirm the data processing notice to continue.",
       "timeout": "Connection timed out. Please try again.",
       "invalid_url": "Invalid URL format.",
-      "no_results": "No matching results found. Please adjust your search."
+      "no_results": "No matching results found. Please adjust your search.",
+      "invalid_json": "Invalid JSON syntax in custom mappings.",
+      "invalid_json_list": "Custom mappings must be a valid JSON list."
     },
     "abort": {
       "already_configured": "This MCPHub endpoint is already configured.",
@@ -62,7 +102,15 @@
           "poll_interval": "Status Update Interval (seconds)",
           "default_group": "Default Tool Execution Group",
           "auto_import_new": "Automatically import new servers in the future",
-          "enabled_servers": "Enabled MCP Servers"
+          "enabled_servers": "Enabled MCP Servers",
+          "custom_mappings": "Custom Device Mappings (JSON)"
+        },
+        "data_description": {
+          "poll_interval": "How often Home Assistant polls MCPHub for server status and tool inventory (10–3600 seconds).",
+          "default_group": "Default MCPHub routing group or server name used when no target is specified (e.g. $smart).",
+          "auto_import_new": "When enabled, newly discovered MCP servers are automatically added as Home Assistant devices.",
+          "enabled_servers": "Choose which MCP servers should be exposed as devices and entities in Home Assistant.",
+          "custom_mappings": "Optional JSON list defining custom device and entity mappings for MCP tool responses."
         },
         "sections": {
           "github_api": {
@@ -70,6 +118,9 @@
             "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
             "data": {
               "github_token": "GitHub Personal Access Token (optional override)"
+            },
+            "data_description": {
+              "github_token": "Optional fine-grained or classic GitHub token used solely to check integration updates without hitting anonymous rate limits."
             }
           }
         }

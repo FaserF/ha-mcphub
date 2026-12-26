@@ -48,7 +48,7 @@ Home Assistant custom integration for MCPHub - Model Context Protocol gateway an
 
 ## 📋 Prerequisites
 
-- Home Assistant `2025.1.0+`
+- Home Assistant `2026.12.0+`
 - HACS / Home Assistant Marketplace (recommended) or manual copy
 
 ## 🚀 Quickstart
