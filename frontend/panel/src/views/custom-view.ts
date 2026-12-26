@@ -267,14 +267,38 @@ export function renderCustomView(
                           <button
                             type="button"
                             class="fp-btn fp-btn-sm"
+                            aria-label=${`Reload ${row.name}`}
                             ?disabled=${cb.busyAction === `reload:${row.id}`}
-                            @click=${() =>
-                              cb.onCallService(`reload:${row.id}`, "mcphub", "reload_server", {
-                                server_name: row.id,
-                              })}
+                            @click=${() => {
+                              if (row.reloadEntityId) {
+                                cb.onCallService(`reload:${row.id}`, "button", "press", {
+                                  entity_id: row.reloadEntityId,
+                                });
+                              } else {
+                                cb.onCallService(`reload:${row.id}`, "mcphub", "reload_server", {
+                                  server_name: row.id,
+                                });
+                              }
+                            }}
                           >
                             Reload
                           </button>
+                          ${row.switchEntityId
+                            ? html`
+                                <button
+                                  type="button"
+                                  class="fp-btn fp-btn-sm"
+                                  aria-label=${`${row.enabled ? "Disable" : "Enable"} ${row.name}`}
+                                  ?disabled=${cb.busyAction === `toggle:${row.id}`}
+                                  @click=${() =>
+                                    cb.onCallService(`toggle:${row.id}`, "switch", "toggle", {
+                                      entity_id: row.switchEntityId,
+                                    })}
+                                >
+                                  ${row.enabled ? "Disable" : "Enable"}
+                                </button>
+                              `
+                            : nothing}
                         </div>
                       </div>
                     `,
