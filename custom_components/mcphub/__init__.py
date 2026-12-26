@@ -22,6 +22,7 @@ from .const import (
 )
 from .coordinator import MCPHubCoordinator
 from .frontend import async_setup_frontend
+from .pii_migration import async_sanitize_entry_and_registry
 from .services import async_setup_services, async_unload_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -29,6 +30,7 @@ _LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up MCPHub from a config entry."""
+    await async_sanitize_entry_and_registry(hass, entry, "MCPHub Gateway")
     hass.data.setdefault(DOMAIN, {})
 
     api_url = entry.data[CONF_API_URL]

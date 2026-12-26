@@ -8,11 +8,15 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_API_KEY, DATA_COORDINATOR, DOMAIN
+from .const import CONF_API_KEY, CONF_API_URL, DATA_COORDINATOR, DOMAIN
 from .coordinator import MCPHubCoordinator
 
 TO_REDACT = {
     CONF_API_KEY,
+    CONF_API_URL,
+    "api_url",
+    "url",
+    "host",
     "github_token",
     "token",
     "access_token",
@@ -24,6 +28,7 @@ TO_REDACT = {
     "headers",
     "env",
 }
+ISSUE_KEYS_TO_REDACT = TO_REDACT | {"entry_title"}
 
 
 async def async_get_config_entry_diagnostics(
