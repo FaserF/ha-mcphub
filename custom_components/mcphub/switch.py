@@ -168,7 +168,7 @@ async def async_setup_entry(
             async_add_entities(new_switches)
 
     _sync_mapped_switches()
-    coordinator.async_add_listener(_sync_mapped_switches)
+    entry.async_on_unload(coordinator.async_add_listener(_sync_mapped_switches))
 
 
 class MCPHubServerEnableSwitch(CoordinatorEntity[MCPHubCoordinator], SwitchEntity):

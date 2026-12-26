@@ -95,8 +95,8 @@ def extract_mac_connections(raw_macs: Any) -> set[tuple[str, str]]:
                 formatted = format_mac(c.strip())
                 if formatted and formatted != "00:00:00:00:00:00":
                     connections.add((CONNECTION_NETWORK_MAC, formatted))
-            except Exception:
-                pass
+            except (ValueError, TypeError) as err:
+                _LOGGER.debug("Skipping invalid MAC address '%s': %s", c, err)
     return connections
 
 

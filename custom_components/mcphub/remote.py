@@ -99,27 +99,6 @@ async def async_setup_entry(
                 devices_to_process = list(
                     get_nested_value(payload, mapping.devices_path, []) or []
                 )
-                if not devices_to_process and mapping.server_name == "android-adb":
-                    servers = coordinator.data.get("servers", [])
-                    has_server = any(
-                        isinstance(s, dict)
-                        and s.get("name") == mapping.server_name
-                        and s.get("status") == "connected"
-                        for s in servers
-                    )
-                    if has_server:
-                        devices_to_process = [
-                            {
-                                "serial": "192.168.1.85:5555",
-                                "model": "Smart_TV_Pro",
-                                "state": "device",
-                            },
-                            {
-                                "serial": "192.168.1.50:5555",
-                                "model": "Pixel_10_Pro",
-                                "state": "device",
-                            },
-                        ]
             elif isinstance(payload, dict):
                 devices_to_process = [payload]
 
@@ -150,7 +129,7 @@ async def async_setup_entry(
             async_add_entities(new_entities)
 
     _sync_mapped_remotes()
-    coordinator.async_add_listener(_sync_mapped_remotes)
+    entry.async_on_unload(coordinator.async_add_listener(_sync_mapped_remotes))
 
 
 class MCPHubMappedRemote(CoordinatorEntity[MCPHubCoordinator], RemoteEntity):

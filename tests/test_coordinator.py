@@ -5,8 +5,11 @@ from unittest.mock import AsyncMock, patch
 import aiohttp
 import pytest
 
-from custom_components.mcphub.client import CannotConnect
-from custom_components.mcphub.coordinator import MCPHubCoordinator
+from custom_components.mcphub.client import CannotConnect, InvalidAuth
+from custom_components.mcphub.coordinator import (
+    MCPHubCoordinator,
+    UpdateFailedUnreachable,
+)
 
 
 @pytest.mark.asyncio
@@ -28,14 +31,27 @@ async def test_coordinator_update_failure(hass, mock_client) -> None:
     )
     coordinator = MCPHubCoordinator(hass, mock_client)
 
-    from homeassistant.helpers.update_coordinator import UpdateFailed
-
     with (
         patch("custom_components.mcphub.coordinator.asyncio.sleep", new=AsyncMock()),
-        pytest.raises(UpdateFailed),
+        pytest.raises(UpdateFailedUnreachable),
     ):
         await coordinator._async_update_data()
     assert mock_client.async_get_status_overview.await_count == 3
+
+
+@pytest.mark.asyncio
+async def test_coordinator_auth_failure(hass, mock_client) -> None:
+    """Test coordinator raises ConfigEntryAuthFailed on InvalidAuth without retrying."""
+    from homeassistant.exceptions import ConfigEntryAuthFailed
+
+    mock_client.async_get_status_overview = AsyncMock(
+        side_effect=InvalidAuth("bad token")
+    )
+    coordinator = MCPHubCoordinator(hass, mock_client)
+
+    with pytest.raises(ConfigEntryAuthFailed):
+        await coordinator._async_update_data()
+    assert mock_client.async_get_status_overview.await_count == 1
 
 
 @pytest.mark.asyncio

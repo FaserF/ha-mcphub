@@ -121,7 +121,7 @@ async def async_setup_entry(
             async_add_entities(new_bins)
 
     _sync_mapped_binary_sensors()
-    coordinator.async_add_listener(_sync_mapped_binary_sensors)
+    entry.async_on_unload(coordinator.async_add_listener(_sync_mapped_binary_sensors))
 
 
 class MCPHubGatewayConnectivitySensor(

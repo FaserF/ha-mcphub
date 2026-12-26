@@ -16,6 +16,13 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 
+try:
+    from homeassistant.helpers.update_coordinator import (
+        UpdateFailedUnreachable,  # type: ignore[attr-defined]
+    )
+except ImportError:  # pragma: no cover - HA < 2026.12
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
+
 from .client import CannotConnect, InvalidAuth, MCPHubClient
 from .const import DEFAULT_POLL_INTERVAL, DOMAIN
 from .custom_mapping import (
@@ -75,7 +82,7 @@ class MCPHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     )
                     await asyncio.sleep(_TRANSIENT_RETRY_DELAY * attempt)
                     continue
-                raise UpdateFailed(
+                raise UpdateFailedUnreachable(
                     f"Connection error updating MCPHub: {type(err).__name__}: {err}"
                 ) from err
             except Exception as err:

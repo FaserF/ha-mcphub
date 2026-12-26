@@ -6,6 +6,7 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .client import MCPHubClient
@@ -58,7 +59,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             coordinator.async_refresh(),
             f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
         )
-
+    except ConfigEntryAuthFailed:
+        raise
     except Exception as err:  # noqa: BLE001
         _LOGGER.info(
             "MCPHub initial refresh failed (%s); continuing startup and refreshing in background",

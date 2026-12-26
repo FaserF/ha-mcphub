@@ -77,27 +77,6 @@ async def async_setup_entry(
                 devices_to_process = list(
                     get_nested_value(payload, mapping.devices_path, []) or []
                 )
-                if not devices_to_process and mapping.server_name == "android-adb":
-                    servers = coordinator.data.get("servers", [])
-                    has_server = any(
-                        isinstance(s, dict)
-                        and s.get("name") == mapping.server_name
-                        and s.get("status") == "connected"
-                        for s in servers
-                    )
-                    if has_server:
-                        devices_to_process = [
-                            {
-                                "serial": "192.168.1.85:5555",
-                                "model": "Smart_TV_Pro",
-                                "state": "device",
-                            },
-                            {
-                                "serial": "192.168.1.50:5555",
-                                "model": "Pixel_10_Pro",
-                                "state": "device",
-                            },
-                        ]
             elif isinstance(payload, dict):
                 devices_to_process = [payload]
 
@@ -128,7 +107,7 @@ async def async_setup_entry(
             async_add_entities(new_entities)
 
     _sync_mapped_media_players()
-    coordinator.async_add_listener(_sync_mapped_media_players)
+    entry.async_on_unload(coordinator.async_add_listener(_sync_mapped_media_players))
 
 
 class MCPHubMappedMediaPlayer(CoordinatorEntity[MCPHubCoordinator], MediaPlayerEntity):
@@ -319,7 +298,8 @@ class MCPHubMappedMediaPlayer(CoordinatorEntity[MCPHubCoordinator], MediaPlayerE
                     break
             if raw_text:
                 self._parse_dumpsys_output(raw_text)
-        except Exception:
+        except Exception as err:
+            _LOGGER.debug("ADB media player update failed for %s: %s", serial, err)
             self._attr_state = MediaPlayerState.OFF
             self._attr_available = True
 
@@ -333,8 +313,8 @@ class MCPHubMappedMediaPlayer(CoordinatorEntity[MCPHubCoordinator], MediaPlayerE
         if vol_match:
             try:
                 self._attr_volume_level = round(int(vol_match.group(1)) / 100.0, 2)
-            except Exception:
-                pass
+            except (ValueError, TypeError) as err:
+                _LOGGER.debug("Could not parse ADB streamVolume: %s", err)
 
         if "state=3" in out:
             self._attr_state = MediaPlayerState.PLAYING
@@ -419,8 +399,10 @@ class MCPHubMappedMediaPlayer(CoordinatorEntity[MCPHubCoordinator], MediaPlayerE
         if self._mapping.server_name == "android-adb":
             try:
                 await self.async_update()
-            except Exception:
-                pass
+            except Exception as err:
+                _LOGGER.debug(
+                    "Post-action refresh failed for %s: %s", self.entity_id, err
+                )
 
         if self.hass:
             self.async_write_ha_state()
