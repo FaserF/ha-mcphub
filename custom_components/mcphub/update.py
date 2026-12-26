@@ -61,7 +61,7 @@ async def async_setup_entry(
 
     entities: list[UpdateEntity] = []
 
-    for server in coordinator.data.get("servers", []):
+    for server in (coordinator.data or {}).get(ATTR_SERVERS, []):
         server_name = server.get("name", "")
         if not server_name or not _is_server_enabled(entry, server_name):
             continue
