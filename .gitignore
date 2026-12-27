@@ -48,12 +48,31 @@ cover/
 
 # Environments
 .env
-.venv
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.venv/
 env/
 venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Linters / typecheck / local agent / OS artifacts
+.ruff_cache/
+.mypy_cache/
+.faserf-swarm/
+*.raw
+*.bak
+*.bak-*
+*.bak.*
+*.log
+*.tmp
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
 
 # IDE files
 .vscode/
