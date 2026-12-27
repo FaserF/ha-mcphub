@@ -106,12 +106,4 @@ class MCPHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.client, mappings, connected_servers
         )
         data["mapped_data"] = mapped_data
-
-        # Backward compatibility for legacy ADB queries
-        adb_res = mapped_data.get("android_adb")
-        if isinstance(adb_res, dict) and "devices" in adb_res:
-            data["adb_devices"] = adb_res["devices"]
-        else:
-            data["adb_devices"] = []
-
         return data

@@ -64,12 +64,6 @@ async def async_setup_entry(
 
         for mapping, entity_cfg in media_mappings:
             payload = mapped_data.get(mapping.id)
-            if (
-                not payload
-                and mapping.id == "android_adb"
-                and "adb_devices" in coordinator.data
-            ):
-                payload = {"devices": coordinator.data.get("adb_devices", [])}
 
             devices_to_process: list[dict[str, Any]] = []
 
@@ -251,12 +245,6 @@ class MCPHubMappedMediaPlayer(CoordinatorEntity[MCPHubCoordinator], MediaPlayerE
         """Handle updated coordinator data."""
         mapped_data = self.coordinator.data.get("mapped_data", {})
         payload = mapped_data.get(self._mapping.id)
-        if (
-            not payload
-            and self._mapping.id == "android_adb"
-            and "adb_devices" in self.coordinator.data
-        ):
-            payload = {"devices": self.coordinator.data.get("adb_devices", [])}
 
         target_dev: dict[str, Any] | None = None
         if self._mapping.is_multi_device:

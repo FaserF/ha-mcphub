@@ -22,13 +22,10 @@ from custom_components.mcphub.switch import MCPHubMappedSwitch
 
 
 def test_custom_mapping_models_and_defaults() -> None:
-    """Test parsing and serialization of default mappings."""
+    """Test parsing and serialization of default mappings (IPP Printer only; ADB moved to ha-smarthome-launcher)."""
     defaults = get_default_device_mappings()
-    assert len(defaults) >= 2
-
-    adb_map = next(m for m in defaults if m.id == "android_adb")
-    assert adb_map.server_name == "android-adb"
-    assert adb_map.is_multi_device is True
+    assert len(defaults) == 1
+    assert all(m.id != "android_adb" for m in defaults)
 
     printer_map = next(m for m in defaults if m.id == "printer_ipp")
     assert printer_map.server_name == "printer"

@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from .defaults import (
-    ADB_APP_MAP,
-    DEFAULT_ADB_MAPPING_DICT,
     DEFAULT_MAPPINGS,
     DEFAULT_PRINTER_MAPPING_DICT,
     get_default_device_mappings,
@@ -29,9 +27,7 @@ from .models import (
 )
 
 __all__ = [
-    "ADB_APP_MAP",
     "ActionMapping",
-    "DEFAULT_ADB_MAPPING_DICT",
     "DEFAULT_MAPPINGS",
     "DEFAULT_PRINTER_MAPPING_DICT",
     "DeviceInfoMapping",
