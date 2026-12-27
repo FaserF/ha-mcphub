@@ -124,6 +124,17 @@
             }
           }
         }
+      },
+      "backup_init": {
+        "title": "Backup konfigurieren",
+        "data": {
+          "auto_backup": "Automatisches Backup vor Update",
+          "backup_retention_days": "Backup-Retentionzeitraum (Tage)"
+        },
+        "data_description": {
+          "auto_backup": "Speichert ein lokales Backup unter /config/backups vor dem Aktualisieren.",
+          "backup_retention_days": "Anzahl Tage, um lokale Backups aufzubewahren, bevor ältere Dateien entfernt werden."
+        }
       }
     }
   },

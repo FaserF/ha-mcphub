@@ -1,65 +1,67 @@
 call_tool:
-  name: Call MCP Tool
   description: Execute any tool exposed by MCPHub servers or smart routing groups.
   fields:
-    tool_name:
-      name: Tool Name
-      description: The qualified or unqualified tool name to invoke (e.g. finance-finance_get_quote or komodo-komodo_stack_list).
-      required: true
-      example: "finance-finance_get_quote"
-      selector:
-        text:
-    server:
-      name: Target Server or Group
-      description: Specific MCP server name or group alias (defaults to the configured default_group, e.g. $smart).
-      required: false
-      example: "finance"
-      selector:
-        text:
     arguments:
-      name: Arguments
       description: JSON key-value map of arguments required by the tool.
-      required: false
       example: '{"symbol": "AAPL"}'
+      name: Arguments
+      required: false
       selector:
-        object:
-
-reload_server:
-  name: Reload Server
-  description: Instruct MCPHub to restart and reconnect a specific MCP server.
-  fields:
-    server_name:
-      name: Server Name
-      description: Identifier of the server to reload.
+        object: null
+    server:
+      description: Specific MCP server name or group alias (defaults to the configured
+        default_group, e.g. $smart).
+      example: finance
+      name: Target Server or Group
+      required: false
+      selector:
+        text: null
+    tool_name:
+      description: The qualified or unqualified tool name to invoke (e.g. finance-finance_get_quote
+        or komodo-komodo_stack_list).
+      example: finance-finance_get_quote
+      name: Tool Name
       required: true
-      example: "openwrt"
       selector:
-        text:
-
-toggle_server:
-  name: Toggle Server
-  description: Toggle an MCP server between enabled and disabled in MCPHub.
-  fields:
-    server_name:
-      name: Server Name
-      description: Identifier of the server to toggle.
-      required: true
-      example: "steam"
-      selector:
-        text:
-
+        text: null
+  name: Call MCP Tool
 clear_cache:
+  description: Flush all cached MCP tool schemas, discovery caches, and prompt definitions
+    in MCPHub.
   name: Clear Cache
-  description: Flush all cached MCP tool schemas, discovery caches, and prompt definitions in MCPHub.
-
+create_backup:
+  description: Create a configuration or state backup archive under /config/backups.
+  name: Create Backup
 discover_tools:
-  name: Discover Tools
   description: Discover and list all tools exposed by an MCP server or routing group.
   fields:
     server_or_group:
-      name: Server or Group
       description: Identifier of the server or group to inspect (defaults to $smart).
+      example: $smart
+      name: Server or Group
       required: false
-      example: "$smart"
       selector:
-        text:
+        text: null
+  name: Discover Tools
+reload_server:
+  description: Instruct MCPHub to restart and reconnect a specific MCP server.
+  fields:
+    server_name:
+      description: Identifier of the server to reload.
+      example: openwrt
+      name: Server Name
+      required: true
+      selector:
+        text: null
+  name: Reload Server
+toggle_server:
+  description: Toggle an MCP server between enabled and disabled in MCPHub.
+  fields:
+    server_name:
+      description: Identifier of the server to toggle.
+      example: steam
+      name: Server Name
+      required: true
+      selector:
+        text: null
+  name: Toggle Server

@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .backup_service import async_create_backup_snapshot
 from .client import MCPHubClient
 from .const import (
     ATTR_SERVERS,
@@ -102,6 +103,7 @@ class MCPHubServerUpdateEntity(CoordinatorEntity[MCPHubCoordinator], UpdateEntit
         """Initialize server update entity."""
         super().__init__(coordinator)
         self._client = client
+        self._entry = entry
         self._server_name = server_name
 
         self.entity_description = UpdateEntityDescription(
@@ -112,7 +114,9 @@ class MCPHubServerUpdateEntity(CoordinatorEntity[MCPHubCoordinator], UpdateEntit
         self._attr_unique_id = f"{entry.entry_id}_update_{server_name}"
         self._attr_has_entity_name = True
         self._attr_supported_features = (
-            UpdateEntityFeature.INSTALL | UpdateEntityFeature.PROGRESS
+            UpdateEntityFeature.INSTALL
+            | UpdateEntityFeature.PROGRESS
+            | UpdateEntityFeature.BACKUP
         )
 
         server_data = self._get_server_data() or {}
@@ -143,6 +147,8 @@ class MCPHubServerUpdateEntity(CoordinatorEntity[MCPHubCoordinator], UpdateEntit
         self, version: str | None, backup: bool, **kwargs: Any
     ) -> None:
         """Trigger update on the server."""
+        if backup or bool(self._entry.options.get("auto_backup", True)):
+            await async_create_backup_snapshot(self.hass, pre_update=True)
         data = self._get_server_data() or {}
         tools = data.get("tools", [])
         for tool in tools:
