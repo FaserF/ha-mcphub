@@ -1,59 +1,53 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=MCPHub%20Gateway&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Home%20Assistant%20custom%20integration%20for%20MCPHub%20-%20Model%20Context%20Protocol%20gateway%20and%20dynam...&descAlignY=68&descSize=18" alt="MCPHub Gateway Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-mcphub" alt="MCPHub Gateway Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # MCPHub Gateway
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-mcphub/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-mcphub/actions/workflows/ci.yml)
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-mcphub/latest/mcphub.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-mcphub/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-mcphub/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-mcphub/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/FaserF/ha-mcphub/latest/mcphub.zip?label=Downloads&style=flat-square)](https://github.com/FaserF/ha-mcphub/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-mcphub?style=flat-square)](https://github.com/FaserF/ha-mcphub/releases)
-[![License](https://img.shields.io/github/license/FaserF/ha-mcphub.svg?style=flat-square)](LICENSE)
-[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-mcphub&category=integration)
+[![License](https://img.shields.io/github/license/FaserF/ha-mcphub?style=flat-square)](LICENSE)
+[![Home Assistant Marketplace](https://img.shields.io/badge/HA-Marketplace-blue?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-mcphub&category=integration)
 [![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mcphub)
-[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://faserf.github.io/ha-mcphub/)
+[![Documentation](https://img.shields.io/badge/docs-Documentation-blue?style=flat-square)](https://faserf.github.io/ha-mcphub/)
 <!-- ha-marketplace:exclude-end -->
 
 Home Assistant custom integration for MCPHub - Model Context Protocol gateway and dynamic tool entities
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-mcphub/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-mcphub/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-mcphub/) · [🚀 Quickstart](#-quickstart) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-mcphub/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
 ## 📖 Website, Live Demo & Documentation
 
-> Explore the website & interactive documentation at **[https://faserf.github.io/ha-mcphub/](https://faserf.github.io/ha-mcphub/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the documentation at **[https://faserf.github.io/ha-mcphub/](https://faserf.github.io/ha-mcphub/)** — configuration guides, usage examples, and troubleshooting.
 
 [🛡️ Security](https://faserf.github.io/ha-mcphub/security/)
 <!-- readme:docs-end -->
 
 <!-- readme:auto-start -->
 
-## 🏗️ Architecture Overview
+## 🏗️ Overview
 
-Home Assistant custom integration for MCPHub - Model Context Protocol gateway and dynamic tool entities (`v1.0.1-dev0`)
+Home Assistant custom integration for MCPHub - Model Context Protocol gateway and dynamic tool entities
 
-- **Type:** `ha-integration`
-- **Repository:** `https://github.com/FaserF/ha-mcphub`
-- **HA Domain:** `mcphub` (`local_polling`)
-- **Detected CLI Flags:** 3 option(s)
+- **Home Assistant Domain:** `mcphub` (`local_polling`)
 
 ## 📋 Prerequisites
 
-- Home Assistant `2026.12.0+`
+- Home Assistant `2025.1.0+`
 - HACS / Home Assistant Marketplace (recommended) or manual copy
 
 ## 🚀 Quickstart
 
-1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/mcphub` into your HA `/config/custom_components/`.
+1. Install via **Home Assistant Marketplace** or copy `custom_components/mcphub` into your HA `/config/custom_components/`.
 2. Restart Home Assistant.
 3. Go to **Settings → Devices & Services → Add Integration** and select **MCPHub Gateway**.
 
@@ -61,30 +55,33 @@ Home Assistant custom integration for MCPHub - Model Context Protocol gateway an
 
 | Key | Scope | Type | Description |
 | :--- | :--- | :--- | :--- |
-| `api_url` | `config:user` | `string/auto` | MCPHub Base URL |
-| `api_key` | `config:user` | `string/auto` | Bearer API Key |
-| `default_group` | `config:user, options:init` | `string/auto` | Default Tool Execution Group |
+| `api_url` | `config:user, config:reconfigure` | `string/auto` | MCPHub Base URL |
+| `api_key` | `config:user, config:reconfigure, config:reauth_confirm` | `string/auto` | Bearer API Key |
+| `default_group` | `config:user, config:reconfigure, options:init` | `string/auto` | Default Tool Execution Group |
 | `auto_import_new` | `config:servers, options:init` | `string/auto` | Automatically import new servers in the future |
 | `enabled_servers` | `config:servers, options:init` | `string/auto` | Selected MCP Servers |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
 | `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
 | `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `poll_interval` | `options:init` | `option` | Status Update Interval (seconds) |
+| `custom_mappings` | `options:init` | `option` | Custom Device Mappings (JSON) |
 
 ## 🔌 Services & Endpoints
 
 **Home Assistant Services:** `mcphub.call_tool`, `mcphub.clear_cache`, `mcphub.discover_tools`, `mcphub.reload_server`, `mcphub.toggle_server`
 
-## 🔗 Automatic FaserF Ecosystem Connectors
+## 🔌 Integrations & Protocols
 
-| Connector | Protocol | Integration |
+| Integration | Protocol | Description |
 | :--- | :--- | :--- |
-| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
+| **MCPHub** | `auto-discovery` | Centralized MCP tool gateway |
 
 ## 🛠️ Troubleshooting
 
 - `cannot_connect`: Failed to connect to MCPHub. Check the URL and server connectivity.
 - `invalid_auth`: Invalid Bearer API key.
+- `invalid_json`: Invalid JSON syntax in custom mappings.
+- `invalid_json_list`: Custom mappings must be a valid JSON list.
 - `invalid_url`: Invalid URL format.
 - `no_results`: No matching results found. Please adjust your search.
 - `privacy_required`: Please confirm the data processing notice to continue.
@@ -125,14 +122,6 @@ More sponsorship options: [https://github.com/sponsors/FaserF](https://github.co
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
-## 🤖 Autonomous Agent Commands
-
-Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
-
-- `@faserf-hermes-agent review` — Request an on-demand automated code review.
-- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
-- `@faserf-hermes-agent help` — Display supported commands and capabilities.
-
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/ha-mcphub/issues).
