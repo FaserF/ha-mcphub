@@ -65,16 +65,18 @@ Home Assistant custom integration for MCPHub - Model Context Protocol gateway an
 | `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `poll_interval` | `options:init` | `option` | Status Update Interval (seconds) |
 | `custom_mappings` | `options:init` | `option` | Custom Device Mappings (JSON) |
+| `auto_backup` | `options:backup_init` | `option` | Automatic Backup before Update |
+| `backup_retention_days` | `options:backup_init` | `option` | Backup retention period (days) |
 
 ## 🔌 Services & Endpoints
 
-**Home Assistant Services:** `mcphub.call_tool`, `mcphub.clear_cache`, `mcphub.discover_tools`, `mcphub.reload_server`, `mcphub.toggle_server`
+**Home Assistant Services:** `mcphub.call_tool`, `mcphub.clear_cache`, `mcphub.create_backup`, `mcphub.discover_tools`, `mcphub.reload_server`, `mcphub.toggle_server`
 
 ## 🔌 Integrations & Protocols
 
 | Integration | Protocol | Description |
 | :--- | :--- | :--- |
-| **MCPHub** | `auto-discovery` | Centralized MCP tool gateway |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
 ## 🛠️ Troubleshooting
 
