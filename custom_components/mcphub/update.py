@@ -87,6 +87,23 @@ async def async_setup_entry(
             )
 
     async_add_entities(entities)
+    from homeassistant.helpers import entity_registry as er
+
+    valid_uids = {f"{entry.entry_id}_update_{s['name']}" for s in (coordinator.data or {}).get(ATTR_SERVERS, []) if s.get("name") and _is_server_enabled(entry, s["name"])}
+    # Only prune when coordinator actually returned servers (avoid wiping during transient empty polls).
+    if (coordinator.data or {}).get(ATTR_SERVERS):
+        ent_reg = er.async_get(hass)
+        active_uids = {e._attr_unique_id for e in entities}
+        for reg_ent in list(er.async_entries_for_config_entry(ent_reg, entry.entry_id)):
+            uid = reg_ent.unique_id or ""
+            if (
+                reg_ent.domain == "update"
+                and uid.startswith(f"{entry.entry_id}_update_")
+                and uid not in active_uids
+                and uid not in valid_uids
+            ):
+                _LOGGER.info("Removing orphaned MCPHub update entity %s (%s)", reg_ent.entity_id, uid)
+                ent_reg.async_remove(reg_ent.entity_id)
     await async_setup_self_update(hass, entry, async_add_entities)
 
 
@@ -114,9 +131,7 @@ class MCPHubServerUpdateEntity(CoordinatorEntity[MCPHubCoordinator], UpdateEntit
         self._attr_unique_id = f"{entry.entry_id}_update_{server_name}"
         self._attr_has_entity_name = True
         self._attr_supported_features = (
-            UpdateEntityFeature.INSTALL
-            | UpdateEntityFeature.PROGRESS
-            | UpdateEntityFeature.BACKUP
+            UpdateEntityFeature.INSTALL | UpdateEntityFeature.BACKUP
         )
 
         server_data = self._get_server_data() or {}
@@ -130,6 +145,14 @@ class MCPHubServerUpdateEntity(CoordinatorEntity[MCPHubCoordinator], UpdateEntit
             if server.get("name") == self._server_name:
                 return server
         return None
+
+    @property
+    def available(self) -> bool:
+        """Return True only when coordinator is healthy and the MCP server is connected."""
+        if not super().available:
+            return False
+        data = self._get_server_data()
+        return data is not None and str(data.get("status") or "").lower() == "connected"
 
     @property
     def installed_version(self) -> str | None:
