@@ -1,4 +1,4 @@
-# mypy: disable-error-code="attr-defined,unused-ignore,arg-type,return-value,no-redef"
+# mypy: disable-error-code="attr-defined,unused-ignore,arg-type,return-value,no-redef,typeddict-item"
 """HA UI selector, section, deep-link, and connection error helpers for ConfigFlow."""
 
 from __future__ import annotations

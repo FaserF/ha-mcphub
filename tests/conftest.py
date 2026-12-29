@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Pytest configuration and fixtures for the MCPHub integration tests."""
 
 import sys

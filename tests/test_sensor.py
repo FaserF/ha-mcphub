@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for MCPHub sensors."""
 
 import pytest

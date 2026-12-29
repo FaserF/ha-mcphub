@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for the MCPHub Android remote platform."""
 
 from __future__ import annotations

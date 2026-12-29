@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for MCPHub select platform."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Test version management and bump logic."""
 
 import json

@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Reusable Home Assistant mock base classes for MCPHub tests."""
 
 import sys

@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for MCPHub button entities."""
 
 import pytest

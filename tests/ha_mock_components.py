@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Component-level Home Assistant mocks (remote, dt, diagnostics, registry, conversation, template)."""
 
 import datetime

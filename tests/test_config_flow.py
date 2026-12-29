@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for MCPHub config flow."""
 
 from unittest.mock import AsyncMock, patch

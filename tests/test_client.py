@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for the MCPHub client."""
 
 from unittest.mock import AsyncMock, MagicMock

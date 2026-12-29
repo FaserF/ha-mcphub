@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from typing import Any
+from typing import Any, cast
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -144,7 +144,7 @@ def extract_device_info(
     if connections:
         info_kwargs["connections"] = connections
 
-    return DeviceInfo(**info_kwargs)
+    return DeviceInfo(**cast(Any, info_kwargs))
 
 
 def sync_device_registry(

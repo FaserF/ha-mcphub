@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -53,4 +53,4 @@ def get_server_device_info(
     if version:
         device_kwargs["sw_version"] = version
 
-    return DeviceInfo(**device_kwargs)
+    return DeviceInfo(**cast(Any, device_kwargs))

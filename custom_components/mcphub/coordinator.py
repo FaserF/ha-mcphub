@@ -17,11 +17,11 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 try:
-    from homeassistant.helpers.update_coordinator import (
-        UpdateFailedUnreachable,  # type: ignore[attr-defined]
+    from homeassistant.helpers.update_coordinator import (  # type: ignore[attr-defined]
+        UpdateFailedUnreachable,
     )
 except ImportError:  # pragma: no cover - HA < 2026.12
-    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
+    UpdateFailedUnreachable = UpdateFailed
 
 from .client import CannotConnect, InvalidAuth, MCPHubClient
 from .const import DEFAULT_POLL_INTERVAL, DOMAIN

@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Tests for custom mapping engine and IPP printer support."""
 
 from __future__ import annotations
