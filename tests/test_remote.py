@@ -6,8 +6,64 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.mcphub.const import DATA_CLIENT, DATA_COORDINATOR, DOMAIN
+from custom_components.mcphub.const import (
+    CONF_CUSTOM_MAPPINGS,
+    DATA_CLIENT,
+    DATA_COORDINATOR,
+    DOMAIN,
+)
+from custom_components.mcphub.custom_mapping import DeviceMapping
 from custom_components.mcphub.remote import MCPHubAndroidRemote, async_setup_entry
+
+ANDROID_ADB_REMOTE_MAPPING_DICT = {
+    "id": "android_adb",
+    "name": "Android ADB Device",
+    "server_name": "android-adb",
+    "discovery_tool": "adb_devices",
+    "discovery_params": {},
+    "is_multi_device": True,
+    "devices_path": "devices",
+    "device_identifier_key": "serial",
+    "offline_policy": {
+        "status_key": "state",
+        "offline_values": ["offline", "unauthorized"],
+        "available_when_offline": True,
+        "default_state_when_offline": "off",
+    },
+    "entities": [
+        {
+            "platform": "remote",
+            "key": "remote",
+            "name": "Remote",
+            "actions": {
+                "turn_on": {
+                    "tool": "adb_keyevent",
+                    "args_template": {
+                        "device": "{{ device.serial }}",
+                        "keycode": "WAKEUP",
+                    },
+                },
+                "turn_off": {
+                    "tool": "adb_keyevent",
+                    "args_template": {
+                        "device": "{{ device.serial }}",
+                        "keycode": "SLEEP",
+                    },
+                },
+                "send_command": {
+                    "tool": "adb_keyevent",
+                    "args_template": {
+                        "device": "{{ device.serial }}",
+                        "keycode": "{{ action.command }}",
+                    },
+                },
+            },
+        },
+    ],
+}
+
+ANDROID_ADB_REMOTE_MAPPING = DeviceMapping.from_dict(ANDROID_ADB_REMOTE_MAPPING_DICT)
+ANDROID_REMOTE_ENTITY_CFG = ANDROID_ADB_REMOTE_MAPPING.entities[0]
 
 
 @pytest.fixture
@@ -15,6 +71,18 @@ def mock_adb_coordinator(hass: MagicMock, mock_client: MagicMock) -> MagicMock:
     """Create a coordinator with android-adb server and device data."""
     coordinator = MagicMock()
     coordinator.hass = hass
+    devices = [
+        {
+            "serial": "192.0.2.85:5555",
+            "state": "device",
+            "model": "Smart_TV_Pro",
+        },
+        {
+            "serial": "192.0.2.50:5555",
+            "state": "offline",
+            "model": "Pixel_10_Pro",
+        },
+    ]
     coordinator.data = {
         "servers": [
             {
@@ -25,18 +93,7 @@ def mock_adb_coordinator(hass: MagicMock, mock_client: MagicMock) -> MagicMock:
                 "tools": [{"name": "android-adb-adb_devices"}],
             }
         ],
-        "adb_devices": [
-            {
-                "serial": "192.168.1.85:5555",
-                "state": "device",
-                "model": "Smart_TV_Pro",
-            },
-            {
-                "serial": "192.168.1.50:5555",
-                "state": "offline",
-                "model": "Pixel_10_Pro",
-            },
-        ],
+        "mapped_data": {"android_adb": {"devices": devices}},
     }
     coordinator.async_add_listener = MagicMock()
     return coordinator
@@ -49,6 +106,9 @@ async def test_remote_setup(
     mock_adb_coordinator: MagicMock,
 ) -> None:
     """Test remote platform setup and entity creation."""
+    mock_config_entry.options = {
+        CONF_CUSTOM_MAPPINGS: [ANDROID_ADB_REMOTE_MAPPING_DICT]
+    }
     hass.data[DOMAIN] = {
         mock_config_entry.entry_id: {
             DATA_COORDINATOR: mock_adb_coordinator,
@@ -80,22 +140,24 @@ async def test_remote_send_command(
         mock_adb_coordinator,
         mock_client,
         mock_config_entry,
-        {"serial": "192.168.1.85:5555", "model": "Smart_TV_Pro", "state": "device"},
+        ANDROID_ADB_REMOTE_MAPPING,
+        ANDROID_REMOTE_ENTITY_CFG,
+        {"serial": "192.0.2.85:5555", "model": "Smart_TV_Pro", "state": "device"},
     )
 
     # Test mapped command (home) and custom command (KEYCODE_TV_INPUT)
-    await remote.async_send_command(["home", "KEYCODE_TV_INPUT"])
+    await remote.async_send_command(["home", "KEYCODE_TV_INPUT"], delay_secs=0)
 
     assert mock_client.async_call_tool.call_count == 2
     mock_client.async_call_tool.assert_any_call(
         "android-adb",
         "adb_keyevent",
-        {"device": "192.168.1.85:5555", "keycode": "HOME"},
+        {"device": "192.0.2.85:5555", "keycode": "HOME"},
     )
     mock_client.async_call_tool.assert_any_call(
         "android-adb",
         "adb_keyevent",
-        {"device": "192.168.1.85:5555", "keycode": "KEYCODE_TV_INPUT"},
+        {"device": "192.0.2.85:5555", "keycode": "KEYCODE_TV_INPUT"},
     )
 
 
@@ -112,11 +174,15 @@ async def test_remote_turn_on_off(
         mock_adb_coordinator,
         mock_client,
         mock_config_entry,
-        {"serial": "192.168.1.85:5555", "model": "Smart_TV_Pro", "state": "device"},
+        ANDROID_ADB_REMOTE_MAPPING,
+        ANDROID_REMOTE_ENTITY_CFG,
+        {"serial": "192.0.2.85:5555", "model": "Smart_TV_Pro", "state": "device"},
     )
 
     await remote.async_turn_off()
     assert remote.is_on is False
+    await remote.async_turn_on()
+    assert remote.is_on is True
 
     await remote.async_turn_on()
     assert remote.is_on is True

@@ -10,11 +10,96 @@ from homeassistant.components.media_player import (
     MediaPlayerState,
 )
 
-from custom_components.mcphub.const import DATA_CLIENT, DATA_COORDINATOR, DOMAIN
+from custom_components.mcphub.const import (
+    CONF_CUSTOM_MAPPINGS,
+    DATA_CLIENT,
+    DATA_COORDINATOR,
+    DOMAIN,
+)
+from custom_components.mcphub.custom_mapping import DeviceMapping
 from custom_components.mcphub.media_player import (
     MCPHubAndroidMediaPlayer,
     async_setup_entry,
 )
+
+ANDROID_ADB_MAPPING_DICT = {
+    "id": "android_adb",
+    "name": "Android ADB Device",
+    "server_name": "android-adb",
+    "discovery_tool": "adb_devices",
+    "discovery_params": {},
+    "is_multi_device": True,
+    "devices_path": "devices",
+    "device_identifier_key": "serial",
+    "device_info": {
+        "name_path": "model",
+        "manufacturer_path": "manufacturer",
+        "model_path": "model",
+        "sw_version_path": "androidVersion",
+        "serial_path": "serial",
+        "mac_path": "macs",
+    },
+    "offline_policy": {
+        "status_key": "state",
+        "offline_values": ["offline", "unauthorized"],
+        "available_when_offline": True,
+        "default_state_when_offline": "off",
+    },
+    "entities": [
+        {
+            "platform": "media_player",
+            "key": "media_player",
+            "name": None,
+            "device_class": "tv",
+            "value_path": "state",
+            "current_source_path": "currentApp",
+            "source_list": {
+                "Jellyfin": "org.jellyfin.androidtv",
+                "YouTube": "com.google.android.youtube.tv",
+            },
+            "actions": {
+                "turn_on": {
+                    "tool": "adb_keyevent",
+                    "args_template": {
+                        "device": "{{ device.serial }}",
+                        "keycode": "WAKEUP",
+                    },
+                },
+                "turn_off": {
+                    "tool": "adb_keyevent",
+                    "args_template": {
+                        "device": "{{ device.serial }}",
+                        "keycode": "SLEEP",
+                    },
+                },
+                "play": {
+                    "tool": "adb_keyevent",
+                    "args_template": {
+                        "device": "{{ device.serial }}",
+                        "keycode": "MEDIA_PLAY",
+                    },
+                },
+                "pause": {
+                    "tool": "adb_keyevent",
+                    "args_template": {
+                        "device": "{{ device.serial }}",
+                        "keycode": "MEDIA_PAUSE",
+                    },
+                },
+                "select_source": {
+                    "tool": "adb_app_launch",
+                    "args_template": {
+                        "app": "{{ action.app }}",
+                        "device": "{{ device.serial }}",
+                    },
+                },
+            },
+        },
+    ],
+}
+
+ANDROID_ADB_MAPPING = DeviceMapping.from_dict(ANDROID_ADB_MAPPING_DICT)
+ANDROID_MEDIA_ENTITY_CFG = ANDROID_ADB_MAPPING.entities[0]
 
 
 @pytest.fixture
@@ -22,6 +107,29 @@ def mock_adb_coordinator(hass: MagicMock, mock_client: MagicMock) -> MagicMock:
     """Create a coordinator with android-adb server and device data."""
     coordinator = MagicMock()
     coordinator.hass = hass
+    devices = [
+        {
+            "serial": "192.0.2.85:5555",
+            "state": "device",
+            "model": "Smart_TV_Pro",
+            "battery": "50%",
+            "currentApp": "org.smarttube.stable",
+        },
+        {
+            "serial": "192.0.2.50:5555",
+            "state": "device",
+            "model": "Pixel_10_Pro",
+            "battery": "80%",
+            "currentApp": "com.android.chrome",
+        },
+        {
+            "serial": "emulator-5574",
+            "state": "offline",
+            "model": "Unknown",
+            "battery": "Unknown",
+            "currentApp": "Unknown",
+        },
+    ]
     coordinator.data = {
         "latency_ms": 15.0,
         "total_servers": 1,
@@ -36,29 +144,7 @@ def mock_adb_coordinator(hass: MagicMock, mock_client: MagicMock) -> MagicMock:
                 "tools": [{"name": "android-adb-adb_devices"}],
             }
         ],
-        "adb_devices": [
-            {
-                "serial": "192.168.1.85:5555",
-                "state": "device",
-                "model": "Smart_TV_Pro",
-                "battery": "50%",
-                "currentApp": "org.smarttube.stable",
-            },
-            {
-                "serial": "192.168.1.50:5555",
-                "state": "device",
-                "model": "Pixel_10_Pro",
-                "battery": "80%",
-                "currentApp": "com.android.chrome",
-            },
-            {
-                "serial": "emulator-5574",
-                "state": "offline",
-                "model": "Unknown",
-                "battery": "Unknown",
-                "currentApp": "Unknown",
-            },
-        ],
+        "mapped_data": {"android_adb": {"devices": devices}},
     }
     coordinator.last_update_success = True
     coordinator.async_add_listener = MagicMock()
@@ -72,6 +158,7 @@ async def test_media_player_setup(
     mock_adb_coordinator: MagicMock,
 ) -> None:
     """Test media player setup and entity creation."""
+    mock_config_entry.options = {CONF_CUSTOM_MAPPINGS: [ANDROID_ADB_MAPPING_DICT]}
     hass.data[DOMAIN] = {
         mock_config_entry.entry_id: {
             DATA_COORDINATOR: mock_adb_coordinator,
@@ -107,7 +194,9 @@ async def test_media_player_offline_graceful(
         mock_adb_coordinator,
         mock_client,
         mock_config_entry,
-        {"serial": "192.168.1.85:5555", "model": "Smart_TV_Pro", "state": "offline"},
+        ANDROID_ADB_MAPPING,
+        ANDROID_MEDIA_ENTITY_CFG,
+        {"serial": "192.0.2.85:5555", "model": "Smart_TV_Pro", "state": "offline"},
     )
 
     # Initial state should be OFF and available
@@ -141,7 +230,9 @@ async def test_media_player_awake_and_playback_parsing(
         mock_adb_coordinator,
         mock_client,
         mock_config_entry,
-        {"serial": "192.168.1.85:5555", "model": "Smart_TV_Pro", "state": "device"},
+        ANDROID_ADB_MAPPING,
+        ANDROID_MEDIA_ENTITY_CFG,
+        {"serial": "192.0.2.85:5555", "model": "Smart_TV_Pro", "state": "device"},
     )
 
     await player.async_update()
@@ -163,7 +254,9 @@ async def test_media_player_control_actions(
         mock_adb_coordinator,
         mock_client,
         mock_config_entry,
-        {"serial": "192.168.1.85:5555", "model": "Smart_TV_Pro", "state": "device"},
+        ANDROID_ADB_MAPPING,
+        ANDROID_MEDIA_ENTITY_CFG,
+        {"serial": "192.0.2.85:5555", "model": "Smart_TV_Pro", "state": "device"},
     )
 
     # Turn on
@@ -187,7 +280,7 @@ async def test_media_player_control_actions(
     mock_client.async_call_tool.assert_any_call(
         "android-adb",
         "adb_app_launch",
-        {"app": "com.google.android.youtube.tv", "device": "192.168.1.85:5555"},
+        {"app": "com.google.android.youtube.tv", "device": "192.0.2.85:5555"},
     )
 
 
@@ -206,8 +299,10 @@ async def test_media_player_device_info_mac_linking(
         mock_adb_coordinator,
         mock_client,
         mock_config_entry,
+        ANDROID_ADB_MAPPING,
+        ANDROID_MEDIA_ENTITY_CFG,
         {
-            "serial": "192.168.1.85:5555",
+            "serial": "192.0.2.85:5555",
             "model": "Smart_TV_Pro",
             "manufacturer": "TCL",
             "androidVersion": "Android 11",
@@ -225,8 +320,10 @@ async def test_media_player_device_info_mac_linking(
         mock_adb_coordinator,
         mock_client,
         mock_config_entry,
+        ANDROID_ADB_MAPPING,
+        ANDROID_MEDIA_ENTITY_CFG,
         {
-            "serial": "192.168.1.50:5555",
+            "serial": "192.0.2.50:5555",
             "model": "Pixel_10_Pro",
             "manufacturer": "Google",
             "androidVersion": "Android 17",
