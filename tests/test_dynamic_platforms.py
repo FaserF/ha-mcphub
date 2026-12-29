@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
@@ -188,7 +188,11 @@ async def test_dynamic_update_platform(hass: HomeAssistant) -> None:
     update_entity = server_updates[0]
     assert update_entity.installed_version == "1.2.3"
 
-    await update_entity.async_install(version=None, backup=False)
+    with patch(
+        "custom_components.mcphub.update.async_create_backup_snapshot",
+        new=AsyncMock(),
+    ):
+        await update_entity.async_install(version=None, backup=False)
     client.async_call_tool.assert_called_once_with(
         server="jarvis",
         tool_name="jarvis-jarvis_trigger_update",

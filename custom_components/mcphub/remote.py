@@ -258,7 +258,10 @@ class MCPHubMappedRemote(CoordinatorEntity[MCPHubCoordinator], RemoteEntity):
         """Send command(s) to the device."""
         action = self._entity_cfg.actions.get("send_command")
         if not action:
-            _LOGGER.warning("send_command action not mapped for %s", self.entity_id)
+            _LOGGER.warning(
+                "send_command action not mapped for %s",
+                getattr(self, "entity_id", None) or self._attr_unique_id,
+            )
             return
 
         num_repeats = kwargs.get("num_repeats", 1)

@@ -360,11 +360,17 @@ class MCPHubMappedMediaPlayer(CoordinatorEntity[MCPHubCoordinator], MediaPlayerE
                 )
             else:
                 _LOGGER.warning(
-                    "Action %s not mapped for %s", action_key, self.entity_id
+                    "Action %s not mapped for %s",
+                    action_key,
+                    getattr(self, "entity_id", None) or self._attr_unique_id,
                 )
                 return
         else:
-            _LOGGER.warning("Action %s not mapped for %s", action_key, self.entity_id)
+            _LOGGER.warning(
+                "Action %s not mapped for %s",
+                action_key,
+                getattr(self, "entity_id", None) or self._attr_unique_id,
+            )
             return
 
         if action_key == "turn_on":

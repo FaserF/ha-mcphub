@@ -12,8 +12,8 @@ TESTS_DIR = str(Path(__file__).resolve().parent)
 if TESTS_DIR not in sys.path:
     sys.path.insert(0, TESTS_DIR)
 
-from ha_mock_components import register_component_mocks
-from ha_mock_helpers import (
+from ha_mock_components import register_component_mocks  # noqa: E402
+from ha_mock_helpers import (  # noqa: E402
     MockCoordinatorEntity,
     MockDataUpdateCoordinator,
     MockEntity,
@@ -106,6 +106,7 @@ coord_module = sys.modules["homeassistant.helpers.update_coordinator"]
 coord_module.DataUpdateCoordinator = MockDataUpdateCoordinator
 coord_module.CoordinatorEntity = MockCoordinatorEntity
 coord_module.UpdateFailed = MockUpdateFailed
+coord_module.UpdateFailedUnreachable = MockUpdateFailed
 
 entity_module = sys.modules["homeassistant.helpers.entity"]
 entity_module.Entity = MockEntity
